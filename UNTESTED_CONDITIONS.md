@@ -1,10 +1,24 @@
-# Untested conditions
+# ⚠️ Untested Conditions
 
 Named explicitly so a reviewer doesn't have to find them. Not "more testing
 would help" in general — each line is a specific condition this project has
 not run under, grouped by why it hasn't.
 
-## Added 2026-12-25 (UI/UX + legal-document + persistence pass)
+## 🗂️ Index
+
+| Category | Covers |
+|---|---|
+| [🆕 UI/UX + legal-document + persistence pass](#-added-2026-12-25-uiux--legal-document--persistence-pass) | Live website capture, BSA/Section 79 wording corroboration, cross-process locking |
+| [🏗️ Infrastructure / environment](#️-infrastructure--environment) | No cluster/multi-process run, no venue-machine test, no real LLM call, no load testing |
+| [📊 Data](#-data) | Only 10 real rows, no non-English complaint text, no adversarial CSV test |
+| [🔒 Security / robustness](#-security--robustness) | DoS audit status, blacklist scaling, no fuzzing, no homoglyph test |
+| [📦 Version / dependency assumptions](#-version--dependency-assumptions) | Python-version portability, third-party license verification |
+| [🚫 Not built yet, so untestable](#-not-built-yet-so-untestable-by-definition) | Evidence-storage layer, website-capture module, autonomous agentic loop |
+| [🖥️ Frontend / API build](#️-frontend--api-build-this-session--flagged-not-yet-verified) | Tamil translation review, IFSC demo table scope, in-memory state, cross-browser testing |
+
+---
+
+## 🆕 Added 2026-12-25 (UI/UX + legal-document + persistence pass)
 
 - **`website_evidence.py`'s live-capture path has never run against a real,
   reachable domain.** This sandbox's egress proxy blocks arbitrary-domain
@@ -34,7 +48,7 @@ not run under, grouped by why it hasn't.
   POSIX-only (`fcntl`); on Windows it degrades to the old in-process-only
   behavior with a one-time warning, which is still an open gap there.
 
-## Infrastructure / environment
+## 🏗️ Infrastructure / environment
 
 - **No live cluster or multi-process deployment of any kind.** Everything
   has run as single-process `pytest`/`python demo.py` on one sandbox
@@ -58,7 +72,7 @@ not run under, grouped by why it hasn't.
   records in a single pass. No timing measurement exists for what "daily
   NCRP ingestion volume" would mean for this pipeline's throughput.
 
-## Data
+## 📊 Data
 
 - **No real, unredacted NCRP production data.** The only "real" data used
   is 10 rows from a public, Apache-2.0 HF dataset that appears to already
@@ -87,7 +101,7 @@ not run under, grouped by why it hasn't.
   complaints describing an entire fraud chain (multiple sites, multiple
   payment attempts) are not represented.
 
-## Security / robustness
+## 🔒 Security / robustness
 
 - **A real denial-of-service vulnerability was found and fixed during this
   session** (quadratic backtracking in three regexes under adversarial
@@ -125,7 +139,7 @@ not run under, grouped by why it hasn't.
   to see how often two *unrelated* legitimate domains cross that
   threshold by coincidence.
 
-## Version / dependency assumptions
+## 📦 Version / dependency assumptions
 
 - **Fixed:** `requirements.txt` now pins `pytest==9.1.1`, the actual
   version this was built and tested against (Python 3.13.18). Previously
@@ -141,7 +155,7 @@ not run under, grouped by why it hasn't.
   read in full** — not integrated, so this doesn't block anything today,
   but would need verifying before actually adopting them.
 
-## Not built yet, so untestable by definition
+## 🚫 Not built yet, so untestable by definition
 
 - The evidence-storage/local-database layer (spec requirement: "evidence
   stored locally with integrity and access controls") does not exist, so
@@ -155,7 +169,7 @@ not run under, grouped by why it hasn't.
   investigate next rather than classifying one static input — does not
   exist, so there is nothing to test here at all yet.
 
-## Frontend / API build (this session) — flagged, not yet verified
+## 🖥️ Frontend / API build (this session) — flagged, not yet verified
 
 - **Tamil UI strings in `frontend/src/i18n/dictionary.ts` are the
   assistant's own translations, not reviewed by a native/professional

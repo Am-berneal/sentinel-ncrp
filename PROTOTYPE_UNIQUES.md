@@ -1,3 +1,17 @@
+# 🧭 Project Identity & Differentiator Strategy
+
+## 🗂️ Index
+
+| Tier | Status | Items |
+|---|---|---|
+| [Tier 1](#-tier-1--build-these-highest-differentiation-per-hour-of-effort) | ✅ Built | 1–6: evidence certificate, self-critique, fraud-ring correlation, triage states, officer login/sign-off, self-monitoring panel |
+| [Tier 2](#-tier-2--pitch-as-designed-not-built-say-so-plainly-dont-fake-it) | 🟡 Partial / honestly scoped | 7–9: Tamil/Tanglish UI + extraction, Hinglish semantic extraction, live network-kill demo |
+| [Tier 3](#-tier-3--the-showcase-asset-that-already-exists-and-costs-nothing-more-to-use) | ✅ Already exists | 10: the engineering-transparency docs themselves |
+| [Resolved bugs](#-resolved-and-fixed-this-session--real-bugs-not-hypothetical-risks) | ✅ Fixed, re-verified | 8 real bugs found and fixed this session |
+| [Out of scope](#-what-not-to-build-stated-plainly) | ⛔ Deliberately not built | Infra clustering beyond fraud-ring, periodic monitoring, real cloud LLM |
+
+---
+
 # Project identity
 
 **Name:** Project SENTINEL-NCRP — *"Sentinel"* for the triage/watch
@@ -45,9 +59,9 @@ by how impressive it sounds.
 
 ---
 
-## Tier 1 — build these (highest differentiation per hour of effort)
+## ✅ Tier 1 — build these (highest differentiation per hour of effort)
 
-### 1. A legally correct evidence certificate, not a generic hash log
+### ⚖️ 1. A legally correct evidence certificate, not a generic hash log
 
 Every competing prototype in this space will say "we hash the screenshot
 for integrity." That's necessary but not sufficient — a hash with no
@@ -66,7 +80,7 @@ hard-to-fake credibility signal. Almost no hackathon team will have
 checked this is Section 63 now, not 65B — a wrong citation here would
 have been actively embarrassing in front of police/legal evaluators.
 
-### 2. The self-critique loop, as an actual agent — not a demo trick
+### 🧠 2. The self-critique loop, as an actual agent — not a demo trick
 
 This entire build process ran on one discipline: find the bug by running
 it, argue against your own conclusion, check the evidence before trusting
@@ -86,7 +100,7 @@ competing prototype pitches "the AI doubts itself before a human has to,"
 and this project has concrete proof-of-concept for the discipline already
 (every bug found in this build happened this exact way).
 
-### 3. Cross-complaint fraud-ring correlation, not just per-complaint scoring
+### 🕸️ 3. Cross-complaint fraud-ring correlation, not just per-complaint scoring
 
 Spec section (m) already asks for infra clustering; almost every
 competing prototype will build it as "check if domain A and domain B
@@ -104,7 +118,7 @@ This is the single highest-leverage demo moment available — it turns
 individually unremarkable complaints into a visibly higher-value
 intelligence product, live, in front of judges.
 
-### 4. Triage by escalation priority, not just a risk percentage
+### 🚦 4. Triage by escalation priority, not just a risk percentage
 
 Spec requires human verification on everything, which most teams will
 build as "a list with a risk score column, sorted descending." For an
@@ -121,7 +135,7 @@ restructuring of data already computed, but it's the difference between
 next hour," which is what a Cyber Crime Wing officer actually judging
 this would recognize as useful rather than decorative.
 
-### 5. Officer login + role-based sign-off, wired into the evidence certificate
+### 🔐 5. Officer login + role-based sign-off, wired into the evidence certificate
 
 Most hackathon demos skip login entirely ("just open the dashboard").
 Real NCRP/I4C tooling is never anonymous — every action against a
@@ -141,7 +155,7 @@ This turns "human-in-the-loop" from a slide bullet into something the
 judges can see happen: pick an officer, review a complaint, click
 approve, watch their name land in the generated certificate.
 
-### 6. A self-monitoring panel, not just a self-critique pass on one complaint
+### 📡 6. A self-monitoring panel, not just a self-critique pass on one complaint
 
 Item 2 critiques a single classification. This is the batch-level
 version: a small panel showing, across the day's processed complaints,
@@ -159,9 +173,9 @@ one.
 
 ---
 
-## Tier 2 — pitch as designed-not-built (say so plainly, don't fake it)
+## 🟡 Tier 2 — pitch as designed-not-built (say so plainly, don't fake it)
 
-### 7. Tamil/Tanglish-aware extraction -- and a bilingual UI, not just Hinglish
+### 🌐 7. Tamil/Tanglish-aware extraction -- and a bilingual UI, not just Hinglish
 
 Every public dataset and paper found during research (the arXiv
 classification paper, the HF dataset itself) is framed around Hindi/
@@ -200,7 +214,7 @@ how good the backend is. Keep the underlying data (complaint text,
 extracted indicators) untranslated and in its original language — only
 the chrome around it is bilingual.
 
-### 8. Hinglish/code-mixed semantic extraction
+### 🔤 8. Hinglish/code-mixed semantic extraction
 
 The single most concretely-evidenced real gap found this session: a real arXiv paper on I4C/NCRP complaint classification found that automated classification "has always struggled due to unavailability of public dataset of cyber crime complaints," and a second paper found that Hinglish is explicitly not captured by existing cybercrime-victim-support platforms. This project's own test suite proves the regex floor gets zero signal on real Hinglish/code-mixed text without the keyword-mention layer, and even that layer is a patch, not a solution.
 
@@ -213,7 +227,7 @@ is itself a differentiator — most teams will quietly claim their
 extractor "handles natural language" without ever testing it against
 real messy text the way this one already has.
 
-### 9. Live network-kill resilience demo
+### 📴 9. Live network-kill resilience demo
 
 This project's fallback path (LLM failure → rule-based classification,
 tested against a simulated failure, not just described) is already built
@@ -227,9 +241,9 @@ rather than assuming it would.
 
 ---
 
-## Tier 3 — the showcase asset that already exists and costs nothing more to use
+## 📁 Tier 3 — the showcase asset that already exists and costs nothing more to use
 
-### 10. `DECISIONS.md`, `REVIEW_NOTES.md`, `UNTESTED_CONDITIONS.md` themselves
+### 📜 10. `DECISIONS.md`, `REVIEW_NOTES.md`, `UNTESTED_CONDITIONS.md` themselves
 
 Most hackathon submissions oversell: a README full of asserted features,
 no record of what was wrong along the way. This project has the opposite
@@ -246,7 +260,7 @@ paraphrase them into marketing language.
 
 ---
 
-## Resolved and fixed this session — real bugs, not hypothetical risks
+## 🐛 Resolved and fixed this session — real bugs, not hypothetical risks
 
 This is the evidence that backs up item 8's claim of engineering
 maturity. Every item below is a bug that was actually triggered by
@@ -315,7 +329,7 @@ fix was re-verified afterward rather than assumed to work.
 
 ---
 
-## What NOT to build, stated plainly
+## ⛔ What NOT to build, stated plainly
 
 Infra clustering beyond the fraud-ring graph above, periodic domain
 monitoring (spec section p), and a real cloud LLM integration are all

@@ -1,4 +1,4 @@
-# Review notes
+# 🔍 Review Notes
 
 Written for whoever reviews this submission — mentor, judge, or future me
 at hour 30 who's forgotten why something is the way it is. Organized to be
@@ -6,7 +6,20 @@ interrogated, not to reassure. Last updated: Day 1, after the
 extraction/risk-scoring/blacklist/classification floor landed (44 tests
 passing against synthetic + real-dataset fixtures).
 
-## What's actually solid
+## 🗂️ Index
+
+| Section | What it's for |
+|---|---|
+| [✅ What's actually solid](#-whats-actually-solid) | The parts of this build with real, run evidence behind them |
+| [⚖️ Decisions worth reviewing](#️-decisions-worth-reviewing) | 8 defensible trade-offs, each named instead of hidden as default behavior |
+| [❓ Not verified yet](#-not-verified-yet) | "Haven't looked" vs. "looked and don't know," kept distinct on purpose |
+| [📸 Bug found via a live screenshot](#-bug-found-via-a-live-screenshot-not-a-unit-test) | Two real UI bugs no unit test caught |
+| [🧠 Frontend/API self-critique](#-frontendapi-self-critique-this-session) | The build argued against itself, the same way `self_critique.py` does |
+| [🐛 Dedicated bug-hunt pass](#-dedicated-bug-hunt-pass--spec-gap-audit-follow-up-session) | 4 real bugs + 1 spec gap found and fixed in a dedicated adversarial pass |
+
+---
+
+## ✅ What's actually solid
 
 - 44 tests pass, run against both self-written fixtures and 10 real rows
   from a public, Apache-2.0 NCRP-derived dataset — not just the former.
@@ -18,11 +31,26 @@ passing against synthetic + real-dataset fixtures).
   simulates the failure (`test_llm_failure_falls_back_to_rule_based_without_crashing`),
   not just described as a plan.
 
-## Decisions worth reviewing
+## ⚖️ Decisions worth reviewing
 
 These are calls I made, each defensible, each could reasonably have gone
 another way. Flagging them as decisions rather than letting them look like
 default behavior.
+
+**At a glance:**
+
+| # | Decision | Main cost accepted |
+|---|---|---|
+| 1 | No live external API calls (blacklist, WHOIS, LLM) in the demo path | Zero live-threat-intel coverage; blacklist can only ever say "New" for fresh infrastructure |
+| 2 | Hand-rolled regex extraction instead of `iocextract`/`ioc-finder` | Narrower floor than an off-the-shelf tool |
+| 3 | Hand-rolled `difflib` fuzzy-match instead of `dnstwist` | Same trade-off, plus `dnstwist`'s live DNS resolution would itself violate decision #1 |
+| 4 | Rule-based classifier, LLM hook not wired to a real provider | The most "agentic" part of the brief is still hypothetical in the current codebase |
+| 5 | First-match-wins category resolution, manually tuned keywords | Already produced the same bug twice; a third is plausible |
+| 6 | Risk weights & confidence values are hand-chosen constants | Not derived from any labeled dataset or published I4C rubric |
+| 7 | Platform-host denylist is a manually curated list | Host-string-based, not scheme/path-aware; misses un-added platforms |
+| 8 | 10 synthetic + 10 real rows are the entire evidence base | Convenience samples, not statistically powered |
+
+**In full:**
 
 1. **No live calls to any external API (blacklist, WHOIS, LLM) in the demo
    path.** Chosen for demo-safety at a venue with unknown wifi. Cost: zero
@@ -63,7 +91,7 @@ default behavior.
    samples, not statistically powered, chosen for what they could surface
    quickly rather than for coverage.
 
-## Not verified yet
+## ❓ Not verified yet
 
 Things stated or assumed earlier in this project that have not actually
 been checked, separated from things that are simply unknown. Distinguishing
@@ -113,7 +141,7 @@ been checked, separated from things that are simply unknown. Distinguishing
   here explicitly so it isn't forgotten once the rulebook question, if
   ever answered, turns out to matter.
 
-## Bug found via a live screenshot, not a unit test
+## 📸 Bug found via a live screenshot, not a unit test
 
 Took real Playwright screenshots of the running frontend against the real
 FastAPI backend (for the README) and caught two live bugs neither `tsc`
@@ -140,7 +168,7 @@ output. Flagging this as a point in favor of testing against a running
 instance with real screenshots periodically, not relying on unit tests
 and `tsc` alone to mean "it works."
 
-## Frontend/API self-critique (this session)
+## 🧠 Frontend/API self-critique (this session)
 
 Argued against the build the same way `self_critique.py` argues against a
 classification, rather than only listing what was completed:
@@ -169,7 +197,7 @@ classification, rather than only listing what was completed:
   JurisdictionFundTrail's staggered cards). Not independently verified
   visually in a browser — see `UNTESTED_CONDITIONS.md`.
 
-## Dedicated bug-hunt pass + spec-gap audit (follow-up session)
+## 🐛 Dedicated bug-hunt pass + spec-gap audit (follow-up session)
 
 Asked explicitly to find bugs and find gaps against the spec, as a
 separate pass from feature-building. Went file-by-file through every

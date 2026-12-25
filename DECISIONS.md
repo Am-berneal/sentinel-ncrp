@@ -1,6 +1,26 @@
-# Decision log
+# 📜 Decision Log
 
-## 2026-12-25 (latest+1) — Hardened after a hackathon-readiness self-review: cross-process locking, Part B wording correction, login-page logo contrast
+Dated entries. Each one records a correction once it's found, not just the
+original plan — so the reasoning is auditable, not just the current state.
+Newest first.
+
+## 🗂️ Index
+
+| When | Entry | What it covers |
+|---|---|---|
+| Latest+1 | [Hardened after a hackathon-readiness self-review](#-2026-12-25-latest1--hardened-after-a-hackathon-readiness-self-review-cross-process-locking-part-b-wording-correction-login-page-logo-contrast) | Cross-process locking, Part B wording fix, login-logo contrast bug |
+| Latest | [Legal documents rebuilt to match the real formats](#-2026-12-25-latest--legal-documents-rebuilt-to-match-the-real-section-63-bsa--section-793b-formats-not-an-invented-one) | Section 63 BSA / Section 79(3)(b) structure corrected against primary sources |
+| Later | [Hackathon identity confirmed, rulebook still not found](#-2026-12-25-later--resolved-hackathon-identity-confirmed-rulebook-still-not-found) | Confirmed this is TN Police Hackathon, not a guessed analog |
+| — | [Stop hardening the regex floor, redirect effort](#-2026-12-25--correction-stop-hardening-the-regex-floor-redirect-to-the-uncovered-layer) | Recognized reinventing existing OSS tools; redirected to classification + human verification |
+| — | [React/TypeScript frontend + FastAPI backend](#️-reacttypescript-frontend--fastapi-backend-this-session) | Framework choices, new pipeline modules, jurisdiction-flagging scope |
+| — | [Backend-driven detail boxes](#-backend-driven-detail-boxes-follow-up-session) | Every new UI box backed by a real endpoint, not mock numbers |
+| — | [Bug-hunt pass + legal-document generation](#-bug-hunt-pass--legal-document-generation-follow-up-session) | Dedicated adversarial bug-hunt; `legal_documents.py` built |
+| — | [Still open, deliberately not addressed](#️-still-open-deliberately-not-addressed-in-this-pass-see-untested_conditionsmd-for-full-detail) | Honest scope-out list |
+| — | [Per-indicator AI feedback loop](#-per-indicator-ai-feedback-loop-2026-12-25-later-pass) | Confirm/reject logging, measured false-positive rate |
+
+---
+
+## ✅ 2026-12-25 (latest+1) — Hardened after a hackathon-readiness self-review: cross-process locking, Part B wording correction, login-page logo contrast
 
 Asked directly "how will this stand in the hackathon" and answered honestly
 with four risk areas, then went back and fixed what was fixable in this
@@ -37,7 +57,7 @@ environment rather than leaving them as talking points:
    effort than a single pass) — stated plainly rather than papered over, in
    `UNTESTED_CONDITIONS.md`.
 
-## 2026-12-25 (latest) — Legal documents rebuilt to match the real Section 63 BSA / Section 79(3)(b) formats, not an invented one
+## 📑 2026-12-25 (latest) — Legal documents rebuilt to match the real Section 63 BSA / Section 79(3)(b) formats, not an invented one
 
 **What was found:** `legal_documents.py` (added earlier the same day) drafted a
 single flat "certificate" with one signature line and a generic takedown
@@ -71,7 +91,7 @@ placeholder), and `TakedownNotice` gained `issuing_officer_rank_placeholder`,
 rewritten to assert the two-signature structure and the reasoned-intimation
 framing directly, not just "a document got produced."
 
-## 2026-12-25 (later) — Resolved: hackathon identity confirmed, rulebook still not found
+## 🏆 2026-12-25 (later) — Resolved: hackathon identity confirmed, rulebook still not found
 
 Flagged as open three separate times (`REVIEW_NOTES.md`, `UNTESTED_CONDITIONS.md`)
 and never pressed for an answer until directly asked. Answer: this is the
@@ -92,11 +112,7 @@ specific event's submission rules" — and should be chased directly
 (official TN Police / Cyber Crime Wing channels) rather than inferred
 from how other states' hackathons tend to run theirs.
 
-
-Dated entries. Each one records a correction once it's found, not just the
-original plan — so the reasoning is auditable, not just the current state.
-
-## 2026-12-25 — Correction: stop hardening the regex floor, redirect to the uncovered layer
+## 🔀 2026-12-25 — Correction: stop hardening the regex floor, redirect to the uncovered layer
 
 **What was found:** `extractor.py`'s indicator extraction and
 `blacklist_check.py`'s fuzzy look-alike matching are narrower, less
@@ -134,7 +150,7 @@ section (h)'s AI-explanation requirement). This is where the "agentic AI"
 the brief is titled after actually has to live, and until now it did not
 exist in this project at all. Building it next.
 
-## React/TypeScript frontend + FastAPI backend (this session)
+## ⚛️ React/TypeScript frontend + FastAPI backend (this session)
 
 **Decision: React + TypeScript only, no shipped HTML.** The initial design
 mockups were 14 pages of static HTML/Tailwind-CDN files. Those exports were
@@ -178,7 +194,7 @@ user to locate it, Badge/Button/Card/Table were built directly from the
 patterns visible in `officer_login/code.html`'s markup and the design
 doc's written component list.
 
-## Backend-driven detail boxes (follow-up session)
+## 🔌 Backend-driven detail boxes (follow-up session)
 
 **Decision: new boxes had to be backed by a real endpoint, not styled
 mock numbers.** Every new UI box added this session (Golden-Hour window,
@@ -207,7 +223,7 @@ deliberate choice to make the spec's "configurable by the Cyber Crime
 Wing" requirement a real, live control rather than a read-only display
 that looks configurable but isn't.
 
-## Bug-hunt pass + legal-document generation (follow-up session)
+## 🐛 Bug-hunt pass + legal-document generation (follow-up session)
 
 Decided to treat "find bugs" and "find spec gaps" as a dedicated pass
 distinct from feature work, re-reading every pipeline module against
@@ -231,7 +247,7 @@ Decided the takedown-notice drafter must honestly refuse (not fabricate a
 recipient) when a complaint has no domain at all, since a notice has
 nothing to direct a takedown against in that case.
 
-## Still open, deliberately not addressed in this pass (see UNTESTED_CONDITIONS.md for full detail)
+## ⚠️ Still open, deliberately not addressed in this pass (see UNTESTED_CONDITIONS.md for full detail)
 
 - The evidence-storage/local-database layer (spec: "stored locally with
   integrity and access controls") — still in-memory only.
@@ -247,7 +263,7 @@ nothing to direct a takedown against in that case.
 - Real cloud LLM integration and periodic domain monitoring remain
   correctly out of scope per the original build-priority decision.
 
-## Per-indicator AI feedback loop (2026-12-25, later pass)
+## 📏 Per-indicator AI feedback loop (2026-12-25, later pass)
 
 **Decision: log every individual confirm/reject click, not just the final
 sign-off.** `CaseAnalysisSignOff.tsx` already let an officer confirm or
