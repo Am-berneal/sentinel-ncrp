@@ -1,3 +1,7 @@
+// Base surface panel used on nearly every page (fades/slides in on mount via
+// Framer Motion). `dashed` switches the border style for anything holding
+// an unverified AI output; `interactive` adds a hover-lift + pointer cursor
+// for cards that are really buttons (e.g. a clickable complaint row).
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 

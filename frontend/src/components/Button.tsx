@@ -1,3 +1,6 @@
+// Shared button used across every page instead of a raw <button>, so the
+// five visual styles (primary/secondary/danger/ghost/icon-only) and the
+// small press/hover animation stay consistent everywhere.
 import { motion } from "framer-motion";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 

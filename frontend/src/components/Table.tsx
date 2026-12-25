@@ -1,3 +1,8 @@
+// Generic, typed data-table used by the multi-row pages (Audit Log, Shift
+// Reports, etc.). `columns` describes how to render each cell from a row of
+// type T, so the same component works for any shape of data without
+// per-page table markup; `mono` switches a column to the monospace/
+// tabular-numbers font used for codes, hashes and counts throughout the app.
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 

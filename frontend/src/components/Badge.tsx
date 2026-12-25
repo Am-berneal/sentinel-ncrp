@@ -1,3 +1,9 @@
+// Small pill-shaped label used everywhere a status needs to be shown at a
+// glance (triage state, risk level, AI-vs-officer provenance, etc.).
+// "ai-suggested" is the one variant with special meaning in this project:
+// it renders with a dashed border, matching the system-wide rule that any
+// AI-generated finding must look visually unverified until an officer
+// confirms it (see DECISIONS.md / the project's human-in-the-loop design).
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 

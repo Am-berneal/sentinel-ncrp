@@ -1,3 +1,7 @@
+// Page chrome every screen wraps itself in: the top nav bar, the page's own
+// content in between, and a footer that always carries the hackathon/
+// prototype disclaimer ("not an official TN Police product") so that line
+// can never be forgotten on an individual page.
 import type { ReactNode } from "react";
 import { TopBar } from "./TopBar";
 import { useLocale } from "../i18n/LocaleContext";

@@ -14,6 +14,13 @@ import { useLocale } from "../i18n/LocaleContext";
 import { getComplaints, getSystemHealth, getStatsOverview } from "../lib/api";
 import type { Complaint, StatsOverview, SystemHealth, TriageState } from "../types/domain";
 
+// Landing page after login: a three-column Kanban-style triage board
+// (escalate now / queue for review / insufficient signal), driven entirely
+// by each complaint's `triage_state` from the backend's risk-scoring pass.
+// `loading` exists specifically so an empty column shows a spinner rather
+// than "queue is clear" while data is still in flight -- that empty state
+// previously could flash misleadingly before the real (non-empty) data
+// had actually arrived.
 const COLUMNS: { state: TriageState; accent: string }[] = [
   { state: "escalate_now", accent: "border-t-4 border-t-error" },
   { state: "queue_for_review", accent: "border-t-4 border-t-secondary" },

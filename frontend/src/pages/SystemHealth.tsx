@@ -15,6 +15,11 @@ import { getConfig, getStatsOverview } from "../lib/api";
 import type { PipelineConfig, StatsOverview } from "../types/domain";
 import { SYSTEM_HEALTH_SCENARIO as H } from "../lib/scenario";
 
+// Dashboard for the spec's "offline-first, honest about degraded state"
+// requirement -- shows whether the LLM layer and backend are reachable,
+// and lets an officer manually toggle `simulatedOffline` to see what the
+// degraded UI looks like on demand, without actually needing to kill the
+// backend to demo that behavior.
 export function SystemHealth() {
   const { t } = useLocale();
   const [simulatedOffline, setSimulatedOffline] = useState(false);

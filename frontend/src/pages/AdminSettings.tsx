@@ -13,6 +13,13 @@ import { getConfig, updateWeight } from "../lib/api";
 import type { PipelineConfig } from "../types/domain";
 import { OFFICERS, PRIMARY_CASE } from "../lib/scenario";
 
+// Nodal-officer-only control panel: lets the Cyber Crime Wing retune each
+// risk-scoring red flag's weight (the spec's "configurable rules-based
+// scoring" requirement) and manage the blacklist table. The edit UI is
+// hidden/disabled here for a non-nodal officer, but that's a UX nicety,
+// not the real access control -- the actual enforcement is server-side in
+// api/main.py's `_require_role`, which rejects the API call outright for
+// any other role even if someone bypasses this page entirely.
 const FLAG_LABELS: Record<string, string> = {
   crypto_only_payment: "Crypto-only payment requested",
   gift_card_request: "Gift card / voucher requested",

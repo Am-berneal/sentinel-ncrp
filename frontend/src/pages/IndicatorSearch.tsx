@@ -11,6 +11,11 @@ import { useLocale } from "../i18n/LocaleContext";
 import { searchByIndicator } from "../lib/api";
 import type { Complaint } from "../types/domain";
 
+// Free-text search across all complaints by any indicator (UPI ID, phone,
+// domain, bank account, or plain keywords) -- `detectType` is a quick,
+// cosmetic guess at what kind of indicator was typed (just to label it
+// back to the officer), not something the actual search logic depends on;
+// the real matching happens server-side via searchByIndicator.
 function detectType(q: string): string | null {
   if (!q) return null;
   if (/@[a-z]+$/i.test(q)) return "UPI ID";

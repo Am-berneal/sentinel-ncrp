@@ -10,6 +10,13 @@ import { useLocale } from "../i18n/LocaleContext";
 import { getAuditLog, getAuditLogIntegrity } from "../lib/api";
 import type { AuditLogEntry } from "../types/domain";
 
+// Every officer action (sign-off, weight change, classification override,
+// etc.) that writes to the backend's hash-chained log (persistence.py)
+// shows up here, newest first, filterable by officer/action type. The
+// integrity badge at the top calls getAuditLogIntegrity -> the backend's
+// /api/audit-log/integrity endpoint, which actually re-walks the whole
+// hash chain and reports the first entry where it breaks -- this is a real
+// tamper check, not a decorative "verified" icon.
 const ACTION_TYPES = [
   "Evidence Certificate / Takedown Sign-Off",
   "AI Classification Override",

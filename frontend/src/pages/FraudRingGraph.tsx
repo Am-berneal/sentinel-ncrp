@@ -11,12 +11,19 @@ import { FRAUD_RING, PRIMARY_CASE } from "../lib/scenario";
 
 type FilterType = "all" | "upi" | "phone" | "domain" | "bank";
 
+// Visualizes fraud_ring.py's cross-complaint correlation as a node graph:
+// each node is a complaint, each edge is a shared indicator (UPI ID, phone,
+// domain, or bank account) linking two complaints into the same suspected
+// ring -- the filter lets an officer isolate which kind of shared
+// indicator they're looking at.
 export function FraudRingGraph() {
   const { t } = useLocale();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<FilterType>("all");
   const [selected, setSelected] = useState(FRAUD_RING.members[0].id);
 
+  // Lays nodes out evenly around a circle (no real force-directed layout
+  // needed at this scale) so edges between them are easy to read visually.
   const nodePositions = useMemo(() => {
     const n = FRAUD_RING.members.length;
     return FRAUD_RING.members.map((m, i) => {

@@ -1,3 +1,6 @@
+// Shown in place of a list/table/panel once it's confirmed empty (not while
+// still loading -- see LoadingState.tsx, which several pages render first so
+// this never flashes misleadingly before real data has arrived).
 import { motion } from "framer-motion";
 
 export function EmptyState({

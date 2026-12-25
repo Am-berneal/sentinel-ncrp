@@ -16,6 +16,13 @@ import { OFFICERS, PRIMARY_CASE, FRAUD_RING } from "../lib/scenario";
 
 type DocTab = "certificate" | "notice";
 
+// Renders the two legal documents drafted from this complaint's own data
+// (legal_documents.py): the Section 63 BSA evidence certificate -- shown in
+// its real two-part Part A/Part B Schedule format, each part with its own
+// signature block -- and the Section 79(3)(b) takedown notice, framed as
+// the "reasoned intimation" the 2025 Rule 3(1)(d) amendment requires, not
+// a blocking order. Both are always rendered as drafts pending signature;
+// only a nodal officer (`canSign`) can mark them signed in this prototype.
 export function LegalDocumentPreview() {
   const { id = PRIMARY_CASE.id } = useParams();
   const { t } = useLocale();

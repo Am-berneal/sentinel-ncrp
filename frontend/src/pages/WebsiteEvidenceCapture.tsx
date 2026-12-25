@@ -10,6 +10,13 @@ import { useLocale } from "../i18n/LocaleContext";
 import { getWebsiteEvidence, type WebsiteEvidenceResult } from "../lib/api";
 import { PRIMARY_CASE } from "../lib/scenario";
 
+// Chain-of-custody steps for the manual screenshot workflow -- this page's
+// screenshot-and-hash story is still illustrative/scripted (see the fixed
+// demo timestamps below), since taking a real screenshot stays the
+// officer's own job, on their own machine. The "Automated Metadata
+// Pre-Check" card rendered further down is the one part of this page that
+// is real: it calls website_evidence.py's bounded DNS/HTTP-HEAD/TLS check
+// through getWebsiteEvidence, never rendering or downloading the page.
 const STEPS = [
   { label: "1. Captured", detail: "13:48:12 IST · Manual officer screenshot", done: true },
   { label: "2. Hashed", detail: "13:48:14 IST · SHA-256 computed locally", done: true },

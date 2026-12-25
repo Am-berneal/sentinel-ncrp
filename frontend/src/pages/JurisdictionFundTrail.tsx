@@ -7,6 +7,12 @@ import { Button } from "../components/Button";
 import { useLocale } from "../i18n/LocaleContext";
 import { JURISDICTION_FLAGS } from "../lib/scenario";
 
+// Surfaces jurisdiction.py's output: NOT a re-assignment of which station
+// investigates (NCRP already does that from the complainant's address) --
+// this page is specifically about the *fund trail* crossing state lines
+// (mule accounts in other states), flagging whether that needs the home
+// station to just notify another state's cyber cell or formally initiate
+// inter-state coordination.
 export function JurisdictionFundTrail() {
   const { t } = useLocale();
 

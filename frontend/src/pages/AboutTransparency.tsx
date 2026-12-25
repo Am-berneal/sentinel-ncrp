@@ -5,6 +5,11 @@ import { Badge } from "../components/Badge";
 import { useLocale } from "../i18n/LocaleContext";
 import logo from "../assets/sentinel-ncrp-logo.webp";
 
+// The project's own "here's what we actually verified, and what we
+// didn't" page -- links out to the three transparency docs in the repo
+// root (DECISIONS.md / REVIEW_NOTES.md / UNTESTED_CONDITIONS.md) rather
+// than restating their content, so this page can't drift out of sync with
+// the actual engineering log as it gets updated.
 const DOCS = [
   { id: "DOC-01", name: "Decisions Log", file: "DECISIONS.md", desc: "Every architectural and product call made during build, and why." },
   { id: "DOC-02", name: "Review Notes", file: "REVIEW_NOTES.md", desc: "Self-critique passes against the hackathon spec, section by section." },

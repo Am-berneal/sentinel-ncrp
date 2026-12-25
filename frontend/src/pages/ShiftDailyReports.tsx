@@ -8,6 +8,12 @@ import { useLocale } from "../i18n/LocaleContext";
 import { getStatsOverview } from "../lib/api";
 import type { StatsOverview } from "../types/domain";
 
+// End-of-shift summary view for a supervisor: aggregate counts and a
+// fraud-type breakdown chart. FRAUD_TYPE_BREAKDOWN below is illustrative
+// shift-level sample data (this prototype has no real multi-day complaint
+// history to aggregate from) -- the overview stats above it, by contrast,
+// come from the live getStatsOverview() call against the actual loaded
+// complaints.
 const FRAUD_TYPE_BREAKDOWN = [
   { type: "UPI/Payment", count: 18 },
   { type: "KYC/Bank", count: 9 },

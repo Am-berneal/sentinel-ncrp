@@ -1,3 +1,7 @@
+// Local fallback data used by lib/api.ts's safeFetch whenever the FastAPI
+// backend can't be reached, so the UI always has something true-shaped to
+// show (labeled "degraded", never silently passed off as live data) rather
+// than breaking outright when the backend is down or unreachable.
 import type { AuditLogEntry, Complaint, GoldenHourStatus, SystemHealth } from "../types/domain";
 
 // Mirrors golden_hour.py's banding exactly (see DECISIONS.md) so mock

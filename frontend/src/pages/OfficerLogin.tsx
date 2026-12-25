@@ -1,3 +1,11 @@
+// First screen of the app: picks the officer's role (Investigating Officer
+// or Reviewing/Nodal Officer) and a demo officer identity, then starts a
+// local-only session (lib/session.tsx) -- there is no real authentication
+// server here, by design (see the footer line below: "officer roster is
+// local and does not connect to any live NCRP or I4C system"). The chosen
+// `role` is what later gates server-side actions, e.g. only a
+// "nodal_officer" may change risk-scoring weights (see api/main.py's
+// `_require_role`).
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +27,9 @@ export function OfficerLogin() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Any non-empty officer ID is accepted -- the fixed demo officers in
+    // OFFICERS (lib/scenario.ts) are just the default display name/id when
+    // the field is left blank, not a real credential check.
     const officer = role === "investigating_officer" ? OFFICERS.io : OFFICERS.nodal;
     const id = officerId.trim() || officer.id;
     login({ id, name: officer.name, role });

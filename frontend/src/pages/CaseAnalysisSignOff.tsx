@@ -11,6 +11,11 @@ import { useSession } from "../lib/session";
 import { confirmIndicator } from "../lib/api";
 import { PRIMARY_CASE, INDICATORS, RISK_FLAGS_RING } from "../lib/scenario";
 
+// Where the spec's mandatory human-in-the-loop verification step actually
+// happens: an officer confirms or rejects each AI-extracted indicator one
+// by one, then "signs off," which calls the real confirmIndicator API
+// (writing an entry to the hash-chained audit log) before unlocking the
+// legal-document certificates for this complaint.
 export function CaseAnalysisSignOff() {
   const { id = PRIMARY_CASE.id } = useParams();
   const { t } = useLocale();

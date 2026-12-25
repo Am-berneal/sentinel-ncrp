@@ -8,6 +8,10 @@ import { Button } from "../components/Button";
 import { useLocale } from "../i18n/LocaleContext";
 import { CASE_CLOSURE_EXAMPLE } from "../lib/scenario";
 
+// Final step of a case's lifecycle in this workbench: records the outcome
+// disposition and a closure summary. Deliberately simple/local-only (no
+// write-back to NCRP) -- closing a complaint's record of record remains
+// the officer's own action in the actual NCRP portal, outside this tool.
 const DISPOSITIONS = [
   "Escalated to Cyber Crime Cell, Chennai",
   "Transferred to Economic Offences Wing",

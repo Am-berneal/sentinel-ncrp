@@ -1,3 +1,7 @@
+// Collapsible warning strip a page shows when its data came from the local
+// mock fallback instead of the live FastAPI backend (see lib/api.ts's
+// `safeFetch`/`degraded` pattern) -- makes the degraded state visible to the
+// officer rather than silently showing stale/sample data as if it were live.
 import { AnimatePresence, motion } from "framer-motion";
 
 export function OfflineBanner({ show, message }: { show: boolean; message: string }) {

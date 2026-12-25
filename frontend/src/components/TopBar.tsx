@@ -1,3 +1,7 @@
+// Sticky top navigation bar shown on every logged-in page (via Layout).
+// Uses the "-light" logo variant (white wordmark) because this bar's own
+// background is dark navy (`bg-primary`) -- the original navy-on-navy logo
+// was nearly invisible here before that fix (see DECISIONS.md).
 import { motion } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleContext";

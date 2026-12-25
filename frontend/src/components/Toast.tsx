@@ -1,3 +1,8 @@
+// Stacked notification cards (top-right) for new escalations / fraud-ring
+// joins. `ToastStack` is a dumb renderer; `useDemoToasts` below is its only
+// current caller and is explicitly a scripted demo trigger (fixed delays,
+// fixed content), not a live push-notification channel -- see its own
+// comment for why that distinction matters.
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 

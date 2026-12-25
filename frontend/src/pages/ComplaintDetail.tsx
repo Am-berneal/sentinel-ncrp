@@ -13,6 +13,13 @@ import { getComplaint, getConfig } from "../lib/api";
 import type { Complaint, PipelineConfig } from "../types/domain";
 import { PRIMARY_CASE, RISK_FLAGS_DETAIL } from "../lib/scenario";
 
+// The core "case file" screen for one complaint: verbatim source text,
+// extracted indicators, risk score/red flags, AI fraud-type classification
+// (with the self-critique panel below it), jurisdiction flag, and the
+// entry points into the two downstream workflows -- generating the Section
+// 63 BSA certificate and capturing website evidence. Everything AI-derived
+// here renders with the dashed "AI-Suggested · Unverified" treatment until
+// an officer acts on it via Case Analysis Sign-Off.
 export function ComplaintDetail() {
   const { id = PRIMARY_CASE.id } = useParams();
   const { t } = useLocale();
