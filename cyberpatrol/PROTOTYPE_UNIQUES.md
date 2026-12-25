@@ -4,13 +4,13 @@
 posture, *NCRP* named directly after the portal this reads from, so a
 judge knows what it does from the name alone without a tagline.
 
-**Logo:** finalized, generated from the logo prompt in
-`UI_UX_PROMPTS.md` and saved at `branding/sentinel-ncrp-logo.webp` — a
+**Logo:** finalized, saved at `branding/sentinel-ncrp-logo.webp` — a
 navy shield with a gold scan-ring arc, wordmark in navy with "-NCRP" in
-gold. No real emblem, crest, or insignia elements, consistent with the
-prompt's constraints. Use this exact file (not a re-generation) for
-every deck, demo screen, and printed material so the mark stays
-consistent.
+gold (a white-wordmark variant, `frontend/src/assets/sentinel-ncrp-logo-light.webp`,
+is used wherever the mark sits on a dark background, e.g. the login
+page and top nav bar). No real emblem, crest, or insignia elements. Use
+these exact files (not a re-generation) for every deck, demo screen,
+and printed material so the mark stays consistent.
 
 **Built for:** TN Police Hackathon 2026 (Tamil Nadu Police Cyber Crime
 Wing), in response to the "Agentic AI for Cyber Patrolling & Digital

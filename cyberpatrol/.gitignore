@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+
+# Runtime data (file-backed audit log / confirmed-state store — local only)
+data/
+
+# Editor/OS cruft
+.DS_Store
+.vscode/
+*.swp

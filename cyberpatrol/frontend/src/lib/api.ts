@@ -45,9 +45,9 @@ const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
 // Every call here degrades to local mock data on failure rather than
 // throwing — this deliberately reuses the same "offline/degraded mode"
 // pattern already designed for LLM-classification fallback (see
-// PROTOTYPE_UNIQUES.md item 6 and UI_UX_PROMPTS.md 3o), extended to
-// cover "the Python backend itself isn't reachable" as the same kind of
-// honestly-labeled degraded state, not a silent failure.
+// PROTOTYPE_UNIQUES.md item 6), extended to cover "the Python backend
+// itself isn't reachable" as the same kind of honestly-labeled degraded
+// state, not a silent failure.
 export interface ApiResult<T> {
   data: T;
   degraded: boolean;

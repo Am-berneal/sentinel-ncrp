@@ -135,9 +135,9 @@ python demo.py
 
 ## Design
 
-Full detail in [`UI_UX_PROMPTS.md`](UI_UX_PROMPTS.md) and the Stitch design-system export. Highlights:
+Highlights:
 
-- **Palette** — navy `#122B52`, warm gold `#C9A227`, crimson `#8E1F2B` — a close approximation of the Tamil Nadu Police emblem's color direction (not a pixel-extracted match; stated honestly in `UI_UX_PROMPTS.md`).
+- **Palette** — navy `#122B52`, warm gold `#C9A227`, crimson `#8E1F2B` — a close approximation of the Tamil Nadu Police emblem's color direction (not a pixel-extracted match).
 - **Typography** — IBM Plex Sans for UI chrome, IBM Plex Mono for codes/hashes/numeric data, Noto Sans Tamil for தமிழ் content.
 - **The one non-negotiable design rule, carried through every single page:** an AI-generated finding is *visually* distinct from an officer-confirmed one — dashed border + muted badge + "AI-Suggested · Unverified" label, until an action makes it solid, labeled, and timestamped with an officer ID.
 - **Motion** — Framer Motion on every page (fade/stagger on mount, hover-lift on interactive cards, a shared `layoutId` underline for active nav/tabs, `AnimatePresence` for collapsible panels and toasts), tuned to the design system's own "no decorative bounce" motion guidance and respecting `prefers-reduced-motion`.
@@ -158,7 +158,7 @@ cyberpatrol/
 ├── branding/                                                             # Approved logo asset
 ├── assets/                                                               # README images (hero, architecture, screenshots)
 ├── DECISIONS.md, REVIEW_NOTES.md, UNTESTED_CONDITIONS.md                 # Engineering transparency log (see below)
-└── PROTOTYPE_UNIQUES.md, UI_UX_PROMPTS.md                                # Strategy + design-prompt docs
+└── PROTOTYPE_UNIQUES.md                                                  # Strategy doc
 ```
 
 ## Testing

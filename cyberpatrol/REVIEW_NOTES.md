@@ -153,9 +153,9 @@ classification, rather than only listing what was completed:
   `UNTESTED_CONDITIONS.md` for what still isn't covered by that check —
   no actual browser was opened against the running dev server).
 - **Is the "new unique page" genuinely new, or a rename of something
-  already in the 15-page `UI_UX_PROMPTS.md` list?** None of those 15 pages
-  covered inter-state fund-trail coordination; jurisdiction *assignment*
-  was never proposed, so this is additive, not a relabeling.
+  already in the original 15-page design-prompt list?** None of those 15
+  pages covered inter-state fund-trail coordination; jurisdiction
+  *assignment* was never proposed, so this is additive, not a relabeling.
 - **Does the self-critique module practice what it preaches — could it be
   all-positive filler?** Checked: `test_self_critique.py` asserts a
   deliberately thin complaint *does* produce concerns and a deliberately
