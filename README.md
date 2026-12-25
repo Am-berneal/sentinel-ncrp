@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://huggingface.co/datasets/Dev523/Crime-Reports-Dataset"><img src="https://img.shields.io/badge/Dataset-Dev523%2FCrime--Reports--Dataset-FFBF00" alt="Real dataset used for validation"></a>
   <a href="#results-on-real-complaint-data"><img src="https://img.shields.io/badge/Validated%20on-Real%20NCRP--style%20Data-FFBF00" alt="Validated on real data"></a>
-  <a href="#testing"><img src="https://img.shields.io/badge/Tests-86%20passing-2EA44F" alt="86 tests passing"></a>
+  <a href="#testing"><img src="https://img.shields.io/badge/Tests-89%20passing-2EA44F" alt="89 tests passing"></a>
   <a href="#prerequisites"><img src="https://img.shields.io/badge/Backend-Python%203.10%2B-3776AB" alt="Python 3.10+"></a>
   <a href="#prerequisites"><img src="https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-61DAFB" alt="React + TypeScript"></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-Apache--2.0-2EA44F" alt="Apache-2.0 license"></a>
@@ -16,26 +16,26 @@
 </p>
 
 <p align="center">
-  <a href="#problem-statement">Problem</a> ·
-  <a href="#our-solution">Solution</a> ·
-  <a href="#key-differentiators">Differentiators</a> ·
-  <a href="#technical-architecture">Architecture</a> ·
-  <a href="#legal-grounding">Legal Grounding</a> ·
-  <a href="#human-in-the-loop-and-audit-trail">Human-in-the-Loop</a> ·
-  <a href="#offline-first-and-degraded-mode">Offline-First</a> ·
-  <a href="#how-it-works-key-code">How It Works</a> ·
-  <a href="#results-on-real-complaint-data">Results</a>
+  <a href="#problem-statement">🧩 Problem</a> ·
+  <a href="#our-solution">💡 Solution</a> ·
+  <a href="#key-differentiators">⭐ Differentiators</a> ·
+  <a href="#technical-architecture">🏗️ Architecture</a> ·
+  <a href="#legal-grounding">⚖️ Legal Grounding</a> ·
+  <a href="#human-in-the-loop-and-audit-trail">🧑‍⚖️ Human-in-the-Loop</a> ·
+  <a href="#offline-first-and-degraded-mode">📴 Offline-First</a> ·
+  <a href="#how-it-works-key-code">⚙️ How It Works</a> ·
+  <a href="#results-on-real-complaint-data">📊 Results</a>
   <br><br>
-  <a href="#working-demo">Demo</a> ·
-  <a href="#prerequisites">Prerequisites</a> ·
-  <a href="#getting-started">Getting Started</a> ·
-  <a href="#api-reference">API Reference</a> ·
-  <a href="#design">Design</a> ·
-  <a href="#project-structure">Structure</a> ·
-  <a href="#testing">Testing</a> ·
-  <a href="#documentation">Docs</a> ·
-  <a href="#known-limitations">Limitations</a> ·
-  <a href="#license">License</a>
+  <a href="#working-demo">🖥️ Demo</a> ·
+  <a href="#prerequisites">✅ Prerequisites</a> ·
+  <a href="#getting-started">🚀 Getting Started</a> ·
+  <a href="#api-reference">🔌 API Reference</a> ·
+  <a href="#design">🎨 Design</a> ·
+  <a href="#project-structure">🗂️ Structure</a> ·
+  <a href="#testing">🧪 Testing</a> ·
+  <a href="#documentation">📚 Docs</a> ·
+  <a href="#known-limitations">⚠️ Limitations</a> ·
+  <a href="#license">📄 License</a>
 </p>
 
 ---
@@ -67,16 +67,16 @@ Detailed reasoning for each of these lives in [`PROTOTYPE_UNIQUES.md`](PROTOTYPE
 
 | # | Differentiator | Why it matters |
 |---|---|---|
-| 1 | **Section 63 BSA certificates, not Section 65B** | Most teams will cite the repealed Evidence Act section. This project cites current law. |
-| 2 | **Adversarial self-critique pass** ([`self_critique.py`](self_critique.py)) | A second, independent rule-based pass argues *against* the primary classification before a human ever sees it — "what would make this wrong?" |
-| 3 | **Cross-batch fraud-ring correlation** ([`fraud_ring.py`](fraud_ring.py)) | Correlates shared indicators across the *entire day's batch*, not just within one complaint — union-find over UPI/phone/bank/domain edges. |
-| 4 | **Jurisdiction & Multi-State Fund-Trail Flagging** ([`jurisdiction.py`](jurisdiction.py)) | NCRP already auto-assigns jurisdiction by address — this instead flags the real, documented gap: inter-state coordination once a mule-account trail crosses a state line ([Rajya Sabha reply](https://www.mha.gov.in/MHA1/Par2017/pdfs/par2022-pdfs/RS06042022/3908.pdf)). |
-| 5 | **1930 Golden-Hour fund-freeze countdown** ([`golden_hour.py`](golden_hour.py)) | Turns the publicized ~70–80%-within-the-first-hour fund-freeze success rate into a live per-complaint countdown, not a buried timestamp. |
-| 6 | **Live, officer-configurable risk weights** ([`/api/config`](api/main.py)) | The spec explicitly requires scoring to be "configurable by the Cyber Crime Wing." [Admin Settings](frontend/src/pages/AdminSettings.tsx) exposes real sliders wired to the real [`RED_FLAG_WEIGHTS`](risk_scoring.py) dict — moving one measurably changes the next complaint's score. |
-| 7 | **Sahyog-compatible export, scoped honestly** | Exports match the field format MHA/I4C's Sahyog portal nodal officers already submit — but given the portal's [ongoing legal scrutiny](https://thewire.in/), this *never* claims submission automation. |
-| 8 | **Bilingual UI (EN / தமிழ்), not bilingual extraction** | UI chrome is translated; raw complaint text and officer notes are never machine-translated, preserving evidentiary fidelity. |
-| 9 | **Measured AI false-positive rate, not a claimed one** ([`/api/stats/overview`](api/main.py)) | Every individual officer confirm/reject click is logged to the audit trail, and the rejection rate is surfaced on [System Health](frontend/src/pages/SystemHealth.tsx) as a real number — the same confirm/reject-and-measure discipline bank fraud-operations teams use, applied here to a police workbench instead of a bank's alert queue. |
-| 10 | **Built as a triage copilot, not a decision-maker** ([Triage Dashboard](frontend/src/pages/TriageDashboard.tsx)) | Case-management copilots elsewhere measurably give caseworkers hours back per week by pre-sorting and pre-drafting, while leaving every judgment call to the human. This project is built the same way: the dashboard buckets complaints (Escalate Now / Queue for Review / Insufficient Signal) and pre-fills indicators and draft documents, but an officer still confirms every indicator and signs every document — the time saved is in triage and drafting, never in the decision itself. |
+| 1 | ⚖️ **Section 63 BSA certificates, not Section 65B** | Most teams will cite the repealed Evidence Act section. This project cites current law. |
+| 2 | 🧠 **Adversarial self-critique pass** ([`self_critique.py`](self_critique.py)) | A second, independent rule-based pass argues *against* the primary classification before a human ever sees it — "what would make this wrong?" |
+| 3 | 🕸️ **Cross-batch fraud-ring correlation** ([`fraud_ring.py`](fraud_ring.py)) | Correlates shared indicators across the *entire day's batch*, not just within one complaint — union-find over UPI/phone/bank/domain edges. |
+| 4 | 🗺️ **Jurisdiction & Multi-State Fund-Trail Flagging** ([`jurisdiction.py`](jurisdiction.py)) | NCRP already auto-assigns jurisdiction by address — this instead flags the real, documented gap: inter-state coordination once a mule-account trail crosses a state line ([Rajya Sabha reply](https://www.mha.gov.in/MHA1/Par2017/pdfs/par2022-pdfs/RS06042022/3908.pdf)). |
+| 5 | ⏱️ **1930 Golden-Hour fund-freeze countdown** ([`golden_hour.py`](golden_hour.py)) | Turns the publicized ~70–80%-within-the-first-hour fund-freeze success rate into a live per-complaint countdown, not a buried timestamp. |
+| 6 | 🎚️ **Live, officer-configurable risk weights** ([`/api/config`](api/main.py)) | The spec explicitly requires scoring to be "configurable by the Cyber Crime Wing." [Admin Settings](frontend/src/pages/AdminSettings.tsx) exposes real sliders wired to the real [`RED_FLAG_WEIGHTS`](risk_scoring.py) dict — moving one measurably changes the next complaint's score. |
+| 7 | 📤 **Sahyog-compatible export, scoped honestly** | Exports match the field format MHA/I4C's Sahyog portal nodal officers already submit — but given the portal's [ongoing legal scrutiny](https://thewire.in/), this *never* claims submission automation. |
+| 8 | 🌐 **Bilingual UI (EN / தமிழ்), not bilingual extraction** | UI chrome is translated; raw complaint text and officer notes are never machine-translated, preserving evidentiary fidelity. |
+| 9 | 📏 **Measured AI false-positive rate, not a claimed one** ([`/api/stats/overview`](api/main.py)) | Every individual officer confirm/reject click is logged to the audit trail, and the rejection rate is surfaced on [System Health](frontend/src/pages/SystemHealth.tsx) as a real number — the same confirm/reject-and-measure discipline bank fraud-operations teams use, applied here to a police workbench instead of a bank's alert queue. |
+| 10 | 🎯 **Built as a triage copilot, not a decision-maker** ([Triage Dashboard](frontend/src/pages/TriageDashboard.tsx)) | Case-management copilots elsewhere measurably give caseworkers hours back per week by pre-sorting and pre-drafting, while leaving every judgment call to the human. This project is built the same way: the dashboard buckets complaints (Escalate Now / Queue for Review / Insufficient Signal) and pre-fills indicators and draft documents, but an officer still confirms every indicator and signs every document — the time saved is in triage and drafting, never in the decision itself. |
 
 ## Technical Architecture
 
@@ -236,10 +236,10 @@ All screenshots below are **real captures of the running application** (Playwrig
 
 | Tool | Version used in this project | Notes |
 |---|---|---|
-| [Python](https://www.python.org/) | ≥ 3.10 | Standard library only for the detection pipeline; `fastapi`/`uvicorn` for the API layer |
-| [Node.js](https://nodejs.org/) | 22.x (npm 10.x) | For the Vite/React frontend |
-| A modern browser | — | Chrome/Edge/Firefox; UI uses CSS custom properties and `prefers-reduced-motion` |
-| [git](https://git-scm.com/) | any recent | To clone this repository |
+| 🐍 [Python](https://www.python.org/) | ≥ 3.10 | Standard library only for the detection pipeline; `fastapi`/`uvicorn` for the API layer |
+| 🟩 [Node.js](https://nodejs.org/) | 22.x (npm 10.x) | For the Vite/React frontend |
+| 🌐 A modern browser | — | Chrome/Edge/Firefox; UI uses CSS custom properties and `prefers-reduced-motion` |
+| 🔧 [git](https://git-scm.com/) | any recent | To clone this repository |
 
 No database, no Docker, no cloud account, and no API key are required to run the full prototype — that's deliberate (see [Design](#design)).
 
@@ -333,12 +333,12 @@ cd frontend && npm run build   # tsc -b && vite build — typechecks and builds 
 
 | Check | Result |
 |---|---|
-| Backend test suite (`python -m pytest -q`) | 89/89 passing |
-| Frontend typecheck + production build (`tsc -b && vite build`) | Clean — 17 pages build, zero errors |
-| Every relative link in this README resolves to a real file | 78/78 checked, 0 broken |
-| [Real-dataset report](#results-on-real-complaint-data) reproduced (`python run_real_dataset_report.py`) | Output matches the table above, byte-for-byte |
-| Hash-chain integrity after concurrent writes (`tests/test_persistence.py`) | 5 real OS subprocesses × 8 appends each → all 40 entries intact |
-| Login-page/top-bar logo contrast | Verified by Playwright screenshot, not just by eye |
+| ✅ Backend test suite (`python -m pytest -q`) | 89/89 passing |
+| ✅ Frontend typecheck + production build (`tsc -b && vite build`) | Clean — 17 pages build, zero errors |
+| 🔗 Every relative link in this README resolves to a real file | 82/82 checked, 0 broken |
+| 📊 [Real-dataset report](#results-on-real-complaint-data) reproduced (`python run_real_dataset_report.py`) | Output matches the table above, byte-for-byte |
+| 🔐 Hash-chain integrity after concurrent writes (`tests/test_persistence.py`) | 5 real OS subprocesses × 8 appends each → all 40 entries intact |
+| 🖼️ Login-page/top-bar logo contrast | Verified by Playwright screenshot, not just by eye |
 
 ## Documentation
 
@@ -353,13 +353,13 @@ This project keeps an explicit, running engineering-transparency log instead of 
 
 Stated here in the open, not just in [`UNTESTED_CONDITIONS.md`](UNTESTED_CONDITIONS.md):
 
-- No LLM is actually wired in — [`classify_fraud_type`](classification.py) always runs the rule-based fallback path in this prototype. The System Health chart's rule/LLM mix uses illustrative demo numbers, labeled as such.
-- [`jurisdiction.py`](jurisdiction.py)'s IFSC→state lookup is a 5-entry demo table covering only this project's fixture data, not a general IFSC resolver.
-- [`golden_hour.py`](golden_hour.py)'s likelihood bands are quoted from public 1930-helpline reporting, not a model trained on this project's own outcome data.
-- Officer sessions (frontend-only, by design) and live-tuned scoring weights are still held in memory only and reset on a backend restart; the audit log and officer confirmations, by contrast, are now durably persisted and hash-chained on disk (see [Human-in-the-Loop and Audit Trail](#human-in-the-loop-and-audit-trail)) — that gap has been closed, this one has not.
-- [`website_evidence.py`](website_evidence.py)'s check has never been exercised against a real live network — only against local fixtures — since this sandbox's outbound network is restricted; the DNS/HEAD/TLS logic itself is unit-tested, but not yet proven against the open internet.
-- The [real-data results](#results-on-real-complaint-data) above are measured on only 10 real rows — the full ~125k-row source dataset could not be downloaded into this sandbox (no outbound path to Hugging Face's file storage); the 3/10 signal rate is a genuine, reproducible finding on that sample, not a validated benchmark.
-- Tamil UI strings are the builder's own translation, not yet reviewed by a native speaker or officer.
+- 🤖 No LLM is actually wired in — [`classify_fraud_type`](classification.py) always runs the rule-based fallback path in this prototype. The System Health chart's rule/LLM mix uses illustrative demo numbers, labeled as such.
+- 🗺️ [`jurisdiction.py`](jurisdiction.py)'s IFSC→state lookup is a 5-entry demo table covering only this project's fixture data, not a general IFSC resolver.
+- ⏱️ [`golden_hour.py`](golden_hour.py)'s likelihood bands are quoted from public 1930-helpline reporting, not a model trained on this project's own outcome data.
+- 💾 Officer sessions (frontend-only, by design) and live-tuned scoring weights are still held in memory only and reset on a backend restart; the audit log and officer confirmations, by contrast, are now durably persisted and hash-chained on disk (see [Human-in-the-Loop and Audit Trail](#human-in-the-loop-and-audit-trail)) — that gap has been closed, this one has not.
+- 🔒 [`website_evidence.py`](website_evidence.py)'s check has never been exercised against a real live network — only against local fixtures — since this sandbox's outbound network is restricted; the DNS/HEAD/TLS logic itself is unit-tested, but not yet proven against the open internet.
+- 📉 The [real-data results](#results-on-real-complaint-data) above are measured on only 10 real rows — the full ~125k-row source dataset could not be downloaded into this sandbox (no outbound path to Hugging Face's file storage); the 3/10 signal rate is a genuine, reproducible finding on that sample, not a validated benchmark.
+- 🗣️ Tamil UI strings are the builder's own translation, not yet reviewed by a native speaker or officer.
 
 **Natural next steps, not yet built:** two patterns worth borrowing from elsewhere. First, OCR'd extraction from the evidence a complainant actually has — payment-app screenshots, chat logs — rather than only free-text, the same way automated document review elsewhere has cut manual evaluation time by cutting straight to the structured fields inside an image instead of asking a person to retype them. Second, a deeper red-flag table: [`risk_scoring.py`](risk_scoring.py)'s [`RED_FLAG_WEIGHTS`](risk_scoring.py) currently checks 8 signals; specialized fraud-document scrutiny elsewhere runs into the hundreds of narrow checks on a single document. Both are scoped out of this 24–36 hour build deliberately, not overlooked.
 
