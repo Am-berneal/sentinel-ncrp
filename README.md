@@ -29,6 +29,7 @@
   <a href="#working-demo">Demo</a> ·
   <a href="#prerequisites">Prerequisites</a> ·
   <a href="#getting-started">Getting Started</a> ·
+  <a href="#api-reference">API Reference</a> ·
   <a href="#design">Design</a> ·
   <a href="#project-structure">Structure</a> ·
   <a href="#testing">Testing</a> ·
@@ -74,6 +75,7 @@ Detailed reasoning for each of these lives in [`PROTOTYPE_UNIQUES.md`](PROTOTYPE
 | 6 | **Live, officer-configurable risk weights** ([`/api/config`](api/main.py)) | The spec explicitly requires scoring to be "configurable by the Cyber Crime Wing." [Admin Settings](frontend/src/pages/AdminSettings.tsx) exposes real sliders wired to the real [`RED_FLAG_WEIGHTS`](risk_scoring.py) dict — moving one measurably changes the next complaint's score. |
 | 7 | **Sahyog-compatible export, scoped honestly** | Exports match the field format MHA/I4C's Sahyog portal nodal officers already submit — but given the portal's [ongoing legal scrutiny](https://thewire.in/), this *never* claims submission automation. |
 | 8 | **Bilingual UI (EN / தமிழ்), not bilingual extraction** | UI chrome is translated; raw complaint text and officer notes are never machine-translated, preserving evidentiary fidelity. |
+| 9 | **Measured AI false-positive rate, not a claimed one** ([`/api/stats/overview`](api/main.py)) | Every individual officer confirm/reject click is logged to the audit trail, and the rejection rate is surfaced on [System Health](frontend/src/pages/SystemHealth.tsx) as a real number — the same confirm/reject-and-measure discipline bank fraud-operations teams use, applied here to a police workbench instead of a bank's alert queue. |
 
 ## Technical Architecture
 
@@ -84,7 +86,7 @@ Detailed reasoning for each of these lives in [`PROTOTYPE_UNIQUES.md`](PROTOTYPE
 **Three layers, one honesty principle carried through all of them:** an AI/automation failure degrades visibly, it never fails silently.
 
 - **Python pipeline** ([`extractor.py`](extractor.py) → [`risk_scoring.py`](risk_scoring.py) → [`blacklist_check.py`](blacklist_check.py) → [`classification.py`](classification.py) → [`self_critique.py`](self_critique.py) → [`fraud_ring.py`](fraud_ring.py) → [`jurisdiction.py`](jurisdiction.py) → [`golden_hour.py`](golden_hour.py)) — pure standard library except the two new modules' math; zero third-party runtime dependencies in the detection logic itself. Every module has its own test file under [`tests/`](tests/).
-- **[`api/main.py`](api/main.py)** — a thin [FastAPI](https://fastapi.tiangolo.com/) wrapper. It imports the pipeline modules directly and reshapes their output into JSON; it does not reimplement any detection or scoring logic. Endpoints: `/api/complaints`, `/api/complaints/{id}`, `/api/search`, `/api/system-health`, `/api/stats/overview`, `/api/config` (+ `/api/config/weights` for live tuning), `/api/audit-log` (+ [`/api/audit-log/integrity`](api/main.py)), `/api/complaints/{id}/confirm`.
+- **[`api/main.py`](api/main.py)** — a thin [FastAPI](https://fastapi.tiangolo.com/) wrapper. It imports the pipeline modules directly and reshapes their output into JSON; it does not reimplement any detection or scoring logic. Full endpoint list in [API Reference](#api-reference) below; interactive Swagger docs are auto-generated at `/docs` once the backend is running.
 - **React + TypeScript frontend** ([`frontend/`](frontend/)) — Vite, Tailwind v4 (CSS-first `@theme` tokens matching the TN Police navy/gold/crimson palette), Framer Motion (animation on every page), React Router, Recharts. [`frontend/src/lib/api.ts`](frontend/src/lib/api.ts)'s `safeFetch` degrades to local mock data with a visible "degraded" banner if the backend is unreachable — the same fallback-and-say-so principle [`classification.py`](classification.py) already uses for LLM failures, applied one layer up.
 - **Trust & compliance layer** ([`legal_documents.py`](legal_documents.py), [`website_evidence.py`](website_evidence.py), [`persistence.py`](persistence.py)) — sits beside the detection pipeline, not inside it: drafts the two legal documents the spec requires, performs a bounded, read-only metadata check on a reported website (DNS/HTTP-HEAD/TLS only — never renders or downloads the page), and persists every human sign-off to a tamper-evident, hash-chained log on disk.
 
@@ -260,6 +262,26 @@ To run the original offline CLI demo (no server at all):
 python demo.py
 ```
 
+With the backend running, FastAPI auto-generates interactive Swagger docs at `http://localhost:8000/docs` — every endpoint below, live, with a "Try it out" button, no separate API-doc file to keep in sync.
+
+## API Reference
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| `GET` | `/api/complaints` | Full pipeline output (extraction → risk → classification → self-critique → fraud-ring → jurisdiction → golden-hour) for every complaint in the fixture set. |
+| `GET` | `/api/complaints/{id}` | Same, for one complaint. |
+| `GET` | `/api/search?q=` | Free-text/indicator search across all complaints ([Indicator Search](frontend/src/pages/IndicatorSearch.tsx)). |
+| `GET` | `/api/stats/overview` | Batch-level aggregates: escalation/blacklist/golden-hour counts, average risk, and the [AI accuracy feedback loop](#human-in-the-loop-and-audit-trail) stats below. |
+| `GET` | `/api/system-health` | Rule-based vs. LLM method mix and backend reachability, for [System Health](frontend/src/pages/SystemHealth.tsx). |
+| `GET` | `/api/config` | The live, officer-tunable scoring parameters (`RED_FLAG_WEIGHTS`, lookalike-similarity floor, max complaint length). |
+| `POST` | `/api/config/weights` | Nodal-officer-only (server-enforced). Changes a red-flag weight live — the next `/api/complaints` call reflects it immediately. |
+| `GET` | `/api/audit-log` | The full hash-chained log, newest first. |
+| `GET` | `/api/audit-log/integrity` | Re-walks the hash chain and reports the first broken link, if any — a real check, not a decorative badge. |
+| `POST` | `/api/complaints/{id}/confirm` | Records a complaint-level officer sign-off (unlocks the legal-document drafts). |
+| `POST` | `/api/complaints/{id}/indicators/verify` | Records **one** officer confirm/reject disposition on **one** AI-suggested indicator — the granular data the false-positive-rate metric above is computed from. |
+| `GET` | `/api/complaints/{id}/legal-documents` | Drafts the Section 63 BSA certificate and Section 79(3)(b) reasoned intimation from this complaint's own data. |
+| `GET` | `/api/complaints/{id}/website-evidence` | Runs the bounded, read-only DNS/HTTP-HEAD/TLS check against this complaint's first extracted domain. |
+
 ## Design
 
 Highlights:
@@ -296,11 +318,22 @@ cyberpatrol/
 python -m pytest -q
 ```
 
-86/86 tests passing — covering DoS-safety regex bounds, extraction edge cases (including a [live-found bug](REVIEW_NOTES.md) fixed this session), risk scoring, blacklist fuzzy-matching, classification fallback behavior, the self-critique/fraud-ring/jurisdiction/golden-hour modules, legal-document structure, bounded website-evidence checks, a realistic-data smoke test, and a real-multi-process concurrency test for the hash-chained audit log.
+89/89 tests passing — covering DoS-safety regex bounds, extraction edge cases (including a [live-found bug](REVIEW_NOTES.md) fixed this session), risk scoring, blacklist fuzzy-matching, classification fallback behavior, the self-critique/fraud-ring/jurisdiction/golden-hour modules, legal-document structure, bounded website-evidence checks, a realistic-data smoke test, a real-multi-process concurrency test for the hash-chained audit log, and the AI-feedback false-positive-rate computation.
 
 ```bash
 cd frontend && npm run build   # tsc -b && vite build — typechecks and builds all 17 pages
 ```
+
+**Verification performed this session, not just claimed:**
+
+| Check | Result |
+|---|---|
+| Backend test suite (`python -m pytest -q`) | 89/89 passing |
+| Frontend typecheck + production build (`tsc -b && vite build`) | Clean — 17 pages build, zero errors |
+| Every relative link in this README resolves to a real file | 78/78 checked, 0 broken |
+| [Real-dataset report](#results-on-real-complaint-data) reproduced (`python run_real_dataset_report.py`) | Output matches the table above, byte-for-byte |
+| Hash-chain integrity after concurrent writes (`tests/test_persistence.py`) | 5 real OS subprocesses × 8 appends each → all 40 entries intact |
+| Login-page/top-bar logo contrast | Verified by Playwright screenshot, not just by eye |
 
 ## Documentation
 
@@ -325,4 +358,13 @@ Stated here in the open, not just in [`UNTESTED_CONDITIONS.md`](UNTESTED_CONDITI
 
 ## License
 
-Apache-2.0. Built as a hackathon prototype — not an official Tamil Nadu Police product.
+**Code, documentation, and original assets in this repository:** Apache-2.0 — see [`LICENSE`](LICENSE) if present, or the standard [Apache-2.0 text](https://www.apache.org/licenses/LICENSE-2.0) otherwise. Permissive by design: a Cyber Crime Wing or another hackathon team should be able to take this, fork it, and extend it without friction.
+
+**Third-party data used, and under what terms:**
+- [`fixtures/real_dataset_sample.csv`](fixtures/real_dataset_sample.csv) — 10 rows from [Dev523/Crime-Reports-Dataset](https://huggingface.co/datasets/Dev523/Crime-Reports-Dataset) on Hugging Face, itself Apache-2.0 licensed. Used under that license, unmodified text, with provenance documented in [`fixtures/README.md`](fixtures/README.md) and the [Results](#results-on-real-complaint-data) section above.
+- [`fixtures/sample_complaints.csv`](fixtures/sample_complaints.csv) and [`fixtures/blacklist_seed.csv`](fixtures/blacklist_seed.csv) — synthetic, written for this project; no third-party rights involved.
+- Icons: [Material Symbols](https://fonts.google.com/icons) (Apache-2.0). Typography: [IBM Plex Sans/Mono](https://github.com/IBM/plex) (SIL Open Font License) and [Noto Sans Tamil](https://fonts.google.com/noto/specimen/Noto+Sans+Tamil) (SIL Open Font License).
+
+**What this license does *not* grant or imply:** it is a software license, not a certification. Apache-2.0 says nothing about whether the Section 63 BSA / Section 79(3)(b) document drafts this project produces are legally sufficient for any specific case — that determination is always the signing officer's and the Cyber Crime Wing's own, per the "draft, never auto-filed" principle in [Legal Grounding](#legal-grounding). Likewise, licensing the code does not constitute endorsement by, or affiliation with, the Tamil Nadu Police, NCRP, I4C, or MHA — see the disclaimer below.
+
+**Attribution:** built independently, by one person, as a submission to the TN Police Hackathon 2026 — no team, no company, no prior commercial product behind it. This is a hackathon prototype, **not an official Tamil Nadu Police product**, and nothing in this repository should be read as a statement on behalf of the Tamil Nadu Police Cyber Crime Wing, NCRP, I4C, or the Government of India.

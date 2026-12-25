@@ -246,3 +246,29 @@ nothing to direct a takedown against in that case.
   24-36 hour build can responsibly ship.
 - Real cloud LLM integration and periodic domain monitoring remain
   correctly out of scope per the original build-priority decision.
+
+## Per-indicator AI feedback loop (2026-12-25, later pass)
+
+**Decision: log every individual confirm/reject click, not just the final
+sign-off.** `CaseAnalysisSignOff.tsx` already let an officer confirm or
+reject each AI-suggested indicator one by one, but only the final
+"sign off" action ever reached the backend -- each individual disposition
+was local React state only, discarded the moment the page was left. Added
+`POST /api/complaints/{id}/indicators/verify`, called on every confirm/
+reject click, logging `"AI Indicator Confirmed"` or `"AI Indicator
+Rejected (False Positive)"` to the same hash-chained audit log. A rejected
+indicator is a real, measured AI false positive, not a cosmetic UI state.
+
+**Decision: surface the rejection rate as a real computed number, with an
+honest "not enough data yet" state, not a demo illustration.**
+`_compute_ai_feedback_stats()` in `api/main.py` counts confirmations and
+rejections from the audit log and returns `false_positive_rate_pct` --
+explicitly `None`, not `0.0`, when there have been zero dispositions
+logged yet, since "no data" and "zero false positives" are different
+claims and conflating them would be the more dangerous (over-confident)
+error. Surfaced on System Health as the "AI Accuracy Feedback Loop" card.
+Rationale: a Cyber Crime Wing evaluating whether to trust this system's
+indicator suggestions needs an honest, falsifiable number for that, not
+an "AI-Suggested · Unverified" badge alone -- the badge says a human must
+check; this metric tells you, over time, how often the human actually
+disagreed.

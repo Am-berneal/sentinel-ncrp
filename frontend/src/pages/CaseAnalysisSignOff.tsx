@@ -8,7 +8,7 @@ import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { useLocale } from "../i18n/LocaleContext";
 import { useSession } from "../lib/session";
-import { confirmIndicator } from "../lib/api";
+import { confirmIndicator, verifyIndicator } from "../lib/api";
 import { PRIMARY_CASE, INDICATORS, RISK_FLAGS_RING } from "../lib/scenario";
 
 // Where the spec's mandatory human-in-the-loop verification step actually
@@ -30,12 +30,19 @@ export function CaseAnalysisSignOff() {
   const confirmedCount = indicators.filter((i) => i.confirmed).length;
   const remaining = indicators.length - confirmedCount;
 
+  // Every individual confirm/reject click -- not just the final sign-off
+  // button -- is logged to the backend's audit trail via verifyIndicator.
+  // A "reject" here is a real, measured AI false-positive, not just a UI
+  // state flip: it's what /api/stats/overview's ai_feedback.false_positive_rate_pct
+  // (surfaced on System Health) is computed from.
   function act(idx: number, action: "confirm" | "reject") {
     setIndicators((prev) =>
       prev.map((ind, i) =>
         i === idx ? { ...ind, confirmed: action === "confirm", rejected: action === "reject" } : ind,
       ),
     );
+    const ind = indicators[idx];
+    void verifyIndicator(id, ind.type, ind.value, action, officer?.id ?? "unknown-officer");
   }
 
   // Writes the human-verification step to the real backend audit log and

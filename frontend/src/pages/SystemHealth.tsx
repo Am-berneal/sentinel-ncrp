@@ -152,6 +152,39 @@ export function SystemHealth() {
               <span className="font-mono tabular-nums">{config ? config.lookalike_similarity_threshold : "…"}</span>
             </div>
           </Card>
+
+          {overview && (
+            <Card className="flex flex-col gap-gutter-sm lg:col-span-2">
+              <span className="font-label text-label-lg flex items-center gap-gutter-sm">
+                <span className="material-symbols-outlined" aria-hidden="true">fact_check</span>
+                AI Accuracy Feedback Loop
+              </span>
+              <p className="text-body-sm text-on-surface-variant">
+                Every confirm/reject click in Case Analysis &amp; Sign-Off is logged to the audit trail individually —
+                not just the final sign-off — so this is a real, measured rate, not an illustrative demo number. The
+                same confirm/reject-and-measure pattern bank fraud-ops teams use to drive down false positives over
+                time.
+              </p>
+              <div className="grid grid-cols-3 gap-gutter-sm text-body-sm">
+                <div className="flex flex-col items-center rounded bg-surface-variant px-gutter-sm py-gutter-xs">
+                  <span className="text-label-sm text-on-surface-variant">Confirmed</span>
+                  <span className="font-mono tabular-nums text-headline-sm">{overview.ai_feedback.indicator_confirmations}</span>
+                </div>
+                <div className="flex flex-col items-center rounded bg-surface-variant px-gutter-sm py-gutter-xs">
+                  <span className="text-label-sm text-on-surface-variant">Rejected (false positive)</span>
+                  <span className="font-mono tabular-nums text-headline-sm">{overview.ai_feedback.indicator_rejections_false_positive}</span>
+                </div>
+                <div className="flex flex-col items-center rounded bg-surface-variant px-gutter-sm py-gutter-xs">
+                  <span className="text-label-sm text-on-surface-variant">False-positive rate</span>
+                  <span className="font-mono tabular-nums text-headline-sm">
+                    {overview.ai_feedback.false_positive_rate_pct === null
+                      ? "Not enough data yet"
+                      : `${overview.ai_feedback.false_positive_rate_pct}%`}
+                  </span>
+                </div>
+              </div>
+            </Card>
+          )}
         </div>
       </PageTransition>
     </Layout>

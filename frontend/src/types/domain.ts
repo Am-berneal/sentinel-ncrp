@@ -76,6 +76,12 @@ export interface PipelineConfig {
   max_complaint_text_length: number;
 }
 
+export interface AIFeedbackStats {
+  indicator_confirmations: number;
+  indicator_rejections_false_positive: number;
+  false_positive_rate_pct: number | null; // null = not enough dispositions logged yet, not "0%"
+}
+
 export interface StatsOverview {
   total_complaints: number;
   escalated_count: number;
@@ -83,6 +89,7 @@ export interface StatsOverview {
   blacklisted_domain_count: number;
   within_golden_hour_count: number;
   average_risk_score: number;
+  ai_feedback: AIFeedbackStats;
 }
 
 export interface CertificatePart {

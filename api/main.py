@@ -310,6 +310,60 @@ def confirm_indicator(complaint_id: str, officer_id: str, officer_role: str = "i
     return {"ok": True}
 
 
+# Real-world precedent for this endpoint: bank fraud-ops teams that pair an
+# AI alert with a mandatory human disposition (confirm/reject) use the
+# rejection rate itself as a measurable false-positive signal, feeding back
+# into how much analyst time the AI claim is actually saving -- not just a
+# one-off "AI said so" log line. This endpoint is what CaseAnalysisSignOff's
+# per-indicator confirm/reject buttons call on EVERY click, not only on
+# final sign-off, so the audit log captures each individual disposition
+# (see GAP closed in confirm_indicator's own docstring, applied one level
+# more granular: per-indicator, not just per-complaint).
+@app.post("/api/complaints/{complaint_id}/indicators/verify")
+def verify_indicator(
+    complaint_id: str,
+    indicator_type: str,
+    indicator_value: str,
+    action: str,
+    officer_id: str,
+    officer_role: str = "investigating_officer",
+):
+    if action not in ("confirm", "reject"):
+        raise HTTPException(status_code=400, detail="action must be 'confirm' or 'reject'")
+    now = datetime.now(timezone.utc).isoformat()
+    entry = {
+        "timestamp": now,
+        "officer": {"id": officer_id, "name": officer_id, "role": officer_role},
+        "action": "AI Indicator Confirmed" if action == "confirm" else "AI Indicator Rejected (False Positive)",
+        "complaint_id": complaint_id,
+        "indicator_type": indicator_type,
+        "indicator_value": indicator_value,
+    }
+    _audit_log.append(entry)
+    return {"ok": True}
+
+
+def _compute_ai_feedback_stats(entries: list = None) -> dict:
+    """Derives a real, measured AI-false-positive rate from the audit log's
+    own per-indicator confirm/reject entries -- not an illustrative demo
+    number. Zero rejections and zero confirmations both correctly report a
+    rate of None rather than a misleading 0.0%, since "no data yet" and
+    "perfect so far" are different claims. `entries` is parameterized
+    (defaulting to the real audit log) so this computation can be unit
+    tested against a fixed list without touching the real log file --
+    see tests/test_api_ai_feedback.py."""
+    if entries is None:
+        entries = _audit_log.all()
+    confirmed = sum(1 for e in entries if e.get("action") == "AI Indicator Confirmed")
+    rejected = sum(1 for e in entries if e.get("action") == "AI Indicator Rejected (False Positive)")
+    total = confirmed + rejected
+    return {
+        "indicator_confirmations": confirmed,
+        "indicator_rejections_false_positive": rejected,
+        "false_positive_rate_pct": round(100 * rejected / total, 1) if total else None,
+    }
+
+
 # Deliberately the SAME dict object as risk_scoring.RED_FLAG_WEIGHTS, not a
 # copy -- mutating it here actually changes what assess_payment_risk()
 # scores with on the next request, so this is genuinely live configuration,
@@ -420,4 +474,5 @@ def stats_overview():
         "average_risk_score": round(
             sum(c["risk"]["score"] for c in complaints) / len(complaints), 1
         ) if complaints else 0,
+        "ai_feedback": _compute_ai_feedback_stats(),
     }

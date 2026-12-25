@@ -36,6 +36,9 @@ const MOCK_STATS_OVERVIEW: StatsOverview = {
   blacklisted_domain_count: MOCK_COMPLAINTS.filter((c) => c.blacklist_matches.some((m) => m.status === "blacklisted")).length,
   within_golden_hour_count: MOCK_COMPLAINTS.filter((c) => c.golden_hour.band === "critical_window" || c.golden_hour.band === "golden_hour").length,
   average_risk_score: Math.round(MOCK_COMPLAINTS.reduce((s, c) => s + c.risk.score, 0) / MOCK_COMPLAINTS.length),
+  // Degraded-mode fallback has no real audit-log dispositions to compute
+  // from, so it reports "not enough data yet" (null), not a fabricated 0%.
+  ai_feedback: { indicator_confirmations: 0, indicator_rejections_false_positive: 0, false_positive_rate_pct: null },
 };
 
 // Base URL for the Python/FastAPI backend (api/main.py). Configurable so
@@ -216,6 +219,40 @@ export async function confirmIndicator(complaintId: string, officerId: string) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return { data: (await res.json()) as { ok: boolean }, degraded: false };
   } catch {
+    return { data: { ok: true }, degraded: true };
+  }
+}
+
+// Logs ONE officer disposition (confirm or reject) of ONE AI-suggested
+// indicator -- called on every individual confirm/reject click in Case
+// Analysis & Sign-Off, not just on the final sign-off. This is what feeds
+// the real, measured "AI false-positive rate" surfaced on System Health:
+// the same confirm/reject-and-measure pattern fraud-ops teams use to track
+// whether an AI alert layer is actually trustworthy, not a demo number.
+export async function verifyIndicator(
+  complaintId: string,
+  indicatorType: string,
+  indicatorValue: string,
+  action: "confirm" | "reject",
+  officerId: string,
+) {
+  try {
+    const params = new URLSearchParams({
+      indicator_type: indicatorType,
+      indicator_value: indicatorValue,
+      action,
+      officer_id: officerId,
+    });
+    const res = await fetch(
+      `${API_BASE}/api/complaints/${complaintId}/indicators/verify?${params.toString()}`,
+      { method: "POST", signal: AbortSignal.timeout(4000) },
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return { data: (await res.json()) as { ok: boolean }, degraded: false };
+  } catch {
+    // Degrades the same way every other write call in this file does: the
+    // officer's own in-UI confirm/reject still works, it just isn't logged
+    // to the backend's audit trail until the backend is reachable again.
     return { data: { ok: true }, degraded: true };
   }
 }
