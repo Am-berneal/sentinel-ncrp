@@ -185,8 +185,8 @@ not run under, grouped by why it hasn't.
 - **No LLM is wired into `classification.py` from the API layer** —
   `classify_fraud_type` is always called with `llm_call=None`, so every
   classification currently takes the rule-based fallback path. The
-  System Health page's "rule-based vs LLM mix" chart uses Stitch's
-  illustrative demo numbers, not numbers derived from this backend,
+  System Health page's "rule-based vs LLM mix" chart uses the original
+  design mockup's illustrative demo numbers, not numbers derived from this backend,
   which currently always reports 100% rule-based. This divergence is
   real and should be called out verbally in a demo, not glossed over.
 - **Frontend build has not been tested on a clean machine** — only

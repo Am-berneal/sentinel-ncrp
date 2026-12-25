@@ -6,6 +6,16 @@
 <p align="center"><b>Agentic AI for Cyber Patrolling &amp; Digital Intelligence</b> — built for the TN Police Hackathon 2026, Tamil Nadu Police Cyber Crime Wing</p>
 
 <p align="center">
+  <a href="https://huggingface.co/datasets/Dev523/Crime-Reports-Dataset"><img src="https://img.shields.io/badge/Dataset-Dev523%2FCrime--Reports--Dataset-FFBF00" alt="Real dataset used for validation"></a>
+  <a href="#results-on-real-complaint-data"><img src="https://img.shields.io/badge/Validated%20on-Real%20NCRP--style%20Data-FFBF00" alt="Validated on real data"></a>
+  <a href="#testing"><img src="https://img.shields.io/badge/Tests-86%20passing-2EA44F" alt="86 tests passing"></a>
+  <a href="#prerequisites"><img src="https://img.shields.io/badge/Backend-Python%203.10%2B-3776AB" alt="Python 3.10+"></a>
+  <a href="#prerequisites"><img src="https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-61DAFB" alt="React + TypeScript"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/License-Apache--2.0-2EA44F" alt="Apache-2.0 license"></a>
+  <a href="#problem-statement"><img src="https://img.shields.io/badge/Built%20for-TN%20Police%20Hackathon%202026-122B52" alt="TN Police Hackathon 2026"></a>
+</p>
+
+<p align="center">
   <a href="#problem-statement">Problem</a> ·
   <a href="#our-solution">Solution</a> ·
   <a href="#key-differentiators">Differentiators</a> ·

@@ -1,5 +1,5 @@
-// Centralized demo scenario constants, pulled from the Stitch export's
-// own generated content (same case ID, officer names, amounts, and
+// Centralized demo scenario constants, pulled from the original design
+// mockups' own generated content (same case ID, officer names, amounts, and
 // indicator values recur consistently across its 14 page exports), not
 // invented fresh per page. Keeping them here once means every page
 // tells the same coherent story instead of drifting.
@@ -121,7 +121,7 @@ export const SYSTEM_HEALTH_SCENARIO = {
   ],
 };
 
-// Research-grounded addition (not from the Stitch export): NCRP already
+// Research-grounded addition (not from the original design mockups): NCRP already
 // auto-assigns investigating jurisdiction from the complainant's address,
 // so this deliberately does NOT reassign jurisdiction. It flags the
 // distinct, documented gap — inter-state coordination once a mule-account

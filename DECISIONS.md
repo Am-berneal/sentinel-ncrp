@@ -136,8 +136,8 @@ exist in this project at all. Building it next.
 
 ## React/TypeScript frontend + FastAPI backend (this session)
 
-**Decision: React + TypeScript only, no shipped HTML.** The Stitch tool
-exported 14 pages as static HTML/Tailwind-CDN files. Those exports were
+**Decision: React + TypeScript only, no shipped HTML.** The initial design
+mockups were 14 pages of static HTML/Tailwind-CDN files. Those exports were
 read for their real copy, markup patterns, and the design-system doc's
 tokens, then discarded as a build artifact -- every page was rewritten as
 a typed React component. The HTML files are reference material, not part
@@ -172,8 +172,8 @@ field-format compatibility with what nodal officers already submit
 themselves -- never submission automation, consistent with the project's
 human-in-the-loop stance throughout.
 
-**Decision: `components/` sticker-sheet folder referenced in the Stitch
-design doc but absent from the export.** Rather than stopping to ask the
+**Decision: `components/` sticker-sheet folder referenced in the design
+doc but absent from the export.** Rather than stopping to ask the
 user to locate it, Badge/Button/Card/Table were built directly from the
 patterns visible in `officer_login/code.html`'s markup and the design
 doc's written component list.

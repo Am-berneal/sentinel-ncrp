@@ -1,6 +1,6 @@
 // Bilingual EN/Tamil string table. Pattern lifted directly from the
-// Stitch export's officer_login/code.html `copy` object (same two-locale
-// shape), generalized across all pages. Only UI chrome is translated —
+// original design mockups' officer_login/code.html `copy` object (same
+// two-locale shape), generalized across all pages. Only UI chrome is translated —
 // raw complaint text, extracted indicators, and officer-entered notes
 // stay in their original language, per the design system's own voice
 // guidance and per PROTOTYPE_UNIQUES.md item 7 (bilingual UI, not

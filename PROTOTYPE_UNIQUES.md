@@ -315,53 +315,6 @@ fix was re-verified afterward rather than assumed to work.
 
 ---
 
-## Ideas reviewed from Google Cloud's "101 gen AI use cases" catalog
-
-The user supplied Google Cloud's published blueprint catalog (101
-industry gen-AI architecture patterns) and asked what applies. Treated
-the same way as every other source this session: read for real
-patterns, not copied wholesale, and rejected where the pattern doesn't
-fit this project's actual spec (analyzing complaints already filed in
-NCRP — not a citizen-facing intake tool, not a surveillance platform).
-
-**Adapted into items already above:**
-- Blueprint #101 ("AI observability platform for LLM evaluation" — model
-  drift/hallucination detection) is exactly item 6's self-monitoring
-  panel, independently arrived at, then confirmed by this catalog as a
-  recognized pattern rather than an invented one.
-- Blueprint #90 ("detect and combat misinformation at scale" — filter
-  noise, surface a prioritized list of high-impact claims for human
-  fact-checkers) is structurally the same shape as item 4's triage
-  system: AI narrows volume, a human still decides. Reinforces that the
-  triage design is a recognized pattern, not a guess.
-- Blueprint #69 ("classify real-time alerts by risk level for human
-  review") is the same triage shape again, from the travel-safety
-  domain — a third independent confirmation that "AI narrows down,
-  human confirms" is the right shape for this category of problem, not
-  just this project's own assumption.
-
-**Explicitly rejected, and why (so it's a decision, not a gap someone
-has to notice):**
-- Blueprint #52/#84 (AI contact-center / SMS chatbot for intake) — this
-  would be a *citizen-facing complaint-filing* channel. The hackathon
-  spec is about analyzing complaints *already filed* through NCRP;
-  building a new intake channel is solving a different problem than the
-  one asked, however impressive it would look in a demo.
-- Blueprint #97 (CCTV video intelligence agent, "alert if anyone enters
-  after 10 PM") — surveillance-pattern monitoring is explicitly out of
-  scope per the existing "What NOT to build" list below (spec section
-  p's periodic monitoring), and for a law-enforcement-facing tool,
-  adding a passive-surveillance feature nobody asked for is a scope-
-  creep risk, not a differentiator.
-- Blueprint #60 (full SecOps-style ingestion of all org security
-  telemetry) — this project correlates NCRP complaint indicators, not
-  enterprise security logs; the resemblance is surface-level (both
-  involve "correlate signals, assist an analyst"), and building toward
-  it would dilute the 24-36 hour budget on infrastructure nobody is
-  judging this hackathon on.
-
----
-
 ## What NOT to build, stated plainly
 
 Infra clustering beyond the fraud-ring graph above, periodic domain
