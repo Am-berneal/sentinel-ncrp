@@ -76,6 +76,7 @@ Detailed reasoning for each of these lives in [`PROTOTYPE_UNIQUES.md`](PROTOTYPE
 | 7 | **Sahyog-compatible export, scoped honestly** | Exports match the field format MHA/I4C's Sahyog portal nodal officers already submit — but given the portal's [ongoing legal scrutiny](https://thewire.in/), this *never* claims submission automation. |
 | 8 | **Bilingual UI (EN / தமிழ்), not bilingual extraction** | UI chrome is translated; raw complaint text and officer notes are never machine-translated, preserving evidentiary fidelity. |
 | 9 | **Measured AI false-positive rate, not a claimed one** ([`/api/stats/overview`](api/main.py)) | Every individual officer confirm/reject click is logged to the audit trail, and the rejection rate is surfaced on [System Health](frontend/src/pages/SystemHealth.tsx) as a real number — the same confirm/reject-and-measure discipline bank fraud-operations teams use, applied here to a police workbench instead of a bank's alert queue. |
+| 10 | **Built as a triage copilot, not a decision-maker** ([Triage Dashboard](frontend/src/pages/TriageDashboard.tsx)) | Case-management copilots elsewhere measurably give caseworkers hours back per week by pre-sorting and pre-drafting, while leaving every judgment call to the human. This project is built the same way: the dashboard buckets complaints (Escalate Now / Queue for Review / Insufficient Signal) and pre-fills indicators and draft documents, but an officer still confirms every indicator and signs every document — the time saved is in triage and drafting, never in the decision itself. |
 
 ## Technical Architecture
 
@@ -119,6 +120,10 @@ Deployability inside a Cyber Crime Wing office with no guaranteed internet acces
 - [`website_evidence.py`](website_evidence.py)'s automated check is itself bounded and safe-by-default: DNS lookup, an HTTP `HEAD` request, and a TLS certificate read only — it never renders, screenshots, or downloads the reported page's content.
 
 ## How It Works: Key Code
+
+<p align="center">
+  <img src="assets/how_it_works_diagram.png" alt="Diagram: how a complaint moves through SENTINEL-NCRP, from extraction to officer sign-off to the audit log" width="100%">
+</p>
 
 The snippets below are copied verbatim from the running code, not illustrative pseudocode — each maps directly to a numbered requirement in [Problem Statement](#problem-statement).
 
@@ -355,6 +360,8 @@ Stated here in the open, not just in [`UNTESTED_CONDITIONS.md`](UNTESTED_CONDITI
 - [`website_evidence.py`](website_evidence.py)'s check has never been exercised against a real live network — only against local fixtures — since this sandbox's outbound network is restricted; the DNS/HEAD/TLS logic itself is unit-tested, but not yet proven against the open internet.
 - The [real-data results](#results-on-real-complaint-data) above are measured on only 10 real rows — the full ~125k-row source dataset could not be downloaded into this sandbox (no outbound path to Hugging Face's file storage); the 3/10 signal rate is a genuine, reproducible finding on that sample, not a validated benchmark.
 - Tamil UI strings are the builder's own translation, not yet reviewed by a native speaker or officer.
+
+**Natural next steps, not yet built:** two patterns worth borrowing from elsewhere. First, OCR'd extraction from the evidence a complainant actually has — payment-app screenshots, chat logs — rather than only free-text, the same way automated document review elsewhere has cut manual evaluation time by cutting straight to the structured fields inside an image instead of asking a person to retype them. Second, a deeper red-flag table: [`risk_scoring.py`](risk_scoring.py)'s [`RED_FLAG_WEIGHTS`](risk_scoring.py) currently checks 8 signals; specialized fraud-document scrutiny elsewhere runs into the hundreds of narrow checks on a single document. Both are scoped out of this 24–36 hour build deliberately, not overlooked.
 
 ## License
 
