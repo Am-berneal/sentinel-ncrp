@@ -1,0 +1,110 @@
+<svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4EEDD"/>
+      <stop offset="45%" stop-color="#F7F7F5"/>
+      <stop offset="100%" stop-color="#EAF2F2"/>
+    </linearGradient>
+    <linearGradient id="goldText" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8E1F2B"/>
+      <stop offset="100%" stop-color="#C9A227"/>
+    </linearGradient>
+    <radialGradient id="corner1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#C9A227" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#C9A227" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="corner2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8E1F2B" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#8E1F2B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="corner3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#122B52" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#122B52" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#122B52" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="600" fill="url(#bgGlow)"/>
+  <circle cx="60" cy="40" r="220" fill="url(#corner1)"/>
+  <circle cx="1150" cy="80" r="260" fill="url(#corner3)"/>
+  <circle cx="1180" cy="560" r="220" fill="url(#corner2)"/>
+
+  <!-- Left column: identity -->
+  <text x="64" y="76" font-size="13" letter-spacing="2.5" fill="#6E5400" font-weight="600">SENTINEL-NCRP &#183; AGENTIC AI FOR CYBER PATROLLING</text>
+
+  <!-- Logo mark -->
+  <g transform="translate(64,96)">
+    <rect x="0" y="0" width="64" height="64" rx="16" fill="#122B52"/>
+    <path d="M32 12 C 42 14, 48 20, 48 32 C 48 44, 40 50, 32 52 C 24 50, 16 44, 16 32 C 16 20, 22 14, 32 12 Z" fill="none" stroke="#C9A227" stroke-width="3"/>
+    <path d="M20 32 A 12 12 0 1 1 32 44" fill="none" stroke="#C9A227" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="4" fill="#C9A227"/>
+  </g>
+  <text x="144" y="130" font-size="46" font-weight="800" fill="#122B52">SENTINEL<tspan fill="#8E1F2B">-NCRP</tspan></text>
+  <text x="144" y="154" font-size="14" fill="#5B6472" letter-spacing="0.5">Tamil Nadu Police &#183; Cyber Crime Wing</text>
+
+  <text x="64" y="212" font-size="25" font-weight="700" fill="#122B52">File one NCRP complaint. Your workbench acts.</text>
+  <text x="64" y="244" font-size="15" fill="#3C4654">One complaint in &#8594; extracted indicators, a risk score, a</text>
+  <text x="64" y="266" font-size="15" fill="#3C4654">fraud-ring correlation, and a draft legal notice out &#8212;</text>
+  <text x="64" y="288" font-size="15" fill="#3C4654">every AI output held unverified until an officer confirms it.</text>
+
+  <!-- Stat boxes (real, non-fabricated metrics) -->
+  <g transform="translate(64,320)">
+    <rect x="0" y="0" width="230" height="110" rx="14" fill="#FFFFFF" stroke="#E3E6EA" filter="url(#soft)"/>
+    <circle cx="26" cy="30" r="5" fill="#122B52"/>
+    <text x="42" y="35" font-size="34" font-weight="800" fill="#111318">17</text>
+    <text x="20" y="68" font-size="13" fill="#3C4654" font-weight="600">Pages shipped</text>
+    <text x="20" y="88" font-size="11.5" fill="#6B7280">React + TypeScript, zero shipped HTML</text>
+  </g>
+  <g transform="translate(310,320)">
+    <rect x="0" y="0" width="230" height="110" rx="14" fill="#FFFFFF" stroke="#E3E6EA" filter="url(#soft)"/>
+    <circle cx="26" cy="30" r="5" fill="#8E1F2B"/>
+    <text x="42" y="35" font-size="34" font-weight="800" fill="#111318">64/64</text>
+    <text x="20" y="68" font-size="13" fill="#3C4654" font-weight="600">Tests passing</text>
+    <text x="20" y="88" font-size="11.5" fill="#6B7280">pytest, rule-based pipeline + new modules</text>
+  </g>
+  <g transform="translate(556,320)">
+    <rect x="0" y="0" width="230" height="110" rx="14" fill="#FFFFFF" stroke="#E3E6EA" filter="url(#soft)"/>
+    <circle cx="26" cy="30" r="5" fill="#C9A227"/>
+    <text x="42" y="35" font-size="34" font-weight="800" fill="#111318">100%</text>
+    <text x="20" y="68" font-size="13" fill="#3C4654" font-weight="600">Offline-capable floor</text>
+    <text x="20" y="88" font-size="11.5" fill="#6B7280">rule-based triage needs no LLM/network</text>
+  </g>
+
+  <text x="64" y="470" font-size="13" fill="#5B6472" font-weight="600">Python (FastAPI) &#183; React 19 + TypeScript &#183; Framer Motion &#183; Apache-2.0</text>
+  <text x="64" y="494" font-size="12" fill="#8A93A0">Built for TN Police Hackathon 2026 &#183; human-in-the-loop by design, not an official TN Police product</text>
+
+  <!-- Right column: terminal-style "you file -> it does" card -->
+  <g transform="translate(830,96)" filter="url(#soft)">
+    <rect x="0" y="0" width="306" height="430" rx="18" fill="#0F1B2E"/>
+    <rect x="0" y="0" width="306" height="430" rx="18" fill="none" stroke="#1F3657"/>
+    <text x="24" y="36" font-size="11" letter-spacing="2" fill="#8FA3C2" font-weight="700">YOU FILE &#8594; SENTINEL-NCRP DOES</text>
+
+    <!-- card 1 -->
+    <rect x="20" y="56" width="266" height="104" rx="12" fill="#152848"/>
+    <circle cx="36" cy="76" r="4" fill="#8E1F2B"/>
+    <text x="48" y="80" font-size="10.5" letter-spacing="1" fill="#F3B9C0" font-weight="700">ESCALATE NOW &#183; 84/100</text>
+    <text x="36" y="104" font-size="14.5" fill="#F4F6FA" font-weight="700">UPI task-fraud, &#8377;1.48L reported</text>
+    <text x="36" y="124" font-size="11" fill="#8FA3C2">extract_indicators &#183; assess_payment_risk</text>
+    <text x="36" y="142" font-size="11" fill="#8FA3C2">tn-task-earn[.]in &#183; ramesh.k89@okaxis</text>
+
+    <!-- card 2 -->
+    <rect x="20" y="172" width="266" height="104" rx="12" fill="#152848"/>
+    <circle cx="36" cy="192" r="4" fill="#C9A227"/>
+    <text x="48" y="196" font-size="10.5" letter-spacing="1" fill="#E9D28A" font-weight="700">FRAUD-RING &#183; CLUSTER-TN-09</text>
+    <text x="36" y="220" font-size="14.5" fill="#F4F6FA" font-weight="700">5 linked complaints, &#8377;6.42L total</text>
+    <text x="36" y="240" font-size="11" fill="#8FA3C2">correlate_fraud_rings &#183; shared VPA/bank a/c</text>
+    <text x="36" y="258" font-size="11" fill="#8FA3C2">draft Section 79(3)(b) takedown notice</text>
+
+    <!-- card 3 -->
+    <rect x="20" y="288" width="266" height="104" rx="12" fill="#152848"/>
+    <circle cx="36" cy="308" r="4" fill="#7FB3A3"/>
+    <text x="48" y="312" font-size="10.5" letter-spacing="1" fill="#BFE3D6" font-weight="700">JURISDICTION &#183; FUND TRAIL</text>
+    <text x="36" y="336" font-size="14.5" fill="#F4F6FA" font-weight="700">TN &#8594; Karnataka &#8594; Jharkhand</text>
+    <text x="36" y="356" font-size="11" fill="#8FA3C2">flag_jurisdiction &#183; crosses state line</text>
+    <text x="36" y="374" font-size="11" fill="#8FA3C2">recommend inter-state coordination</text>
+
+    <text x="24" y="414" font-size="10.5" fill="#5F7190">Real outputs from this project's own test fixtures</text>
+  </g>
+</svg>

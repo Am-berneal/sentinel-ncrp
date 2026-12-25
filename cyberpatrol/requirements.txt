@@ -1,0 +1,21 @@
+# Pinned to what was actually used to build and test this project.
+# Before this file existed, nothing in the repo recorded this -- a venue
+# machine or teammate's laptop installing a different pytest/Python could
+# have behaved differently in an unverified way (see UNTESTED_CONDITIONS.md).
+# Standard library only otherwise (csv, re, difflib, dataclasses) -- no
+# third-party runtime dependency yet, since the floor was deliberately
+# built without iocextract/dnstwist (see DECISIONS.md).
+pytest==9.1.1
+
+# Minimum interpreter version actually verified against (this sandbox).
+# Not verified against 3.10/3.11 specifically -- see UNTESTED_CONDITIONS.md.
+# python_requires >= 3.10 recommended if packaged, matching the earlier
+# whoisdomain dependency research finding (unrelated dependency, same
+# version floor noted for consistency if that module is added later).
+
+# Added when api/main.py was built to serve the React/TypeScript frontend
+# over JSON -- the detection/scoring/classification pipeline itself still
+# has zero third-party dependencies (see above); these two are needed
+# only for the HTTP layer around it.
+fastapi==0.168.5
+uvicorn[standard]==0.55.0

@@ -1,0 +1,7 @@
+domain,status,source,reason
+statebank-verify.net,blacklisted,internal_intel,phishing - bank impersonation
+cryptoxgains.net,blacklisted,internal_intel,crypto investment scam
+paypal-secure-verify.com,reported,ncrp_previous_complaint,phishing - payment service impersonation
+incometax-refund-status.co.in,blacklisted,internal_intel,fake government portal
+sbi.co.in,whitelisted,internal_intel,legitimate bank domain
+paypal.com,whitelisted,internal_intel,legitimate payment service

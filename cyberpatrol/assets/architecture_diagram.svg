@@ -1,0 +1,141 @@
+<svg viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#5B6472"/>
+    </marker>
+    <marker id="arrowGold" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#8E1F2B"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="760" fill="#F7F7F5"/>
+
+  <text x="40" y="44" font-size="22" font-weight="800" fill="#122B52">SENTINEL-NCRP &#8212; Technical Architecture</text>
+  <text x="40" y="66" font-size="13" fill="#5B6472">Human-in-the-loop at every AI boundary &#183; offline-capable floor &#183; no auto-submission to any external portal</text>
+
+  <!-- Layer 1: Input -->
+  <g transform="translate(40,96)">
+    <rect width="220" height="70" rx="12" fill="#FFFFFF" stroke="#C9A227" stroke-width="1.5"/>
+    <text x="16" y="28" font-size="13" font-weight="700" fill="#122B52">NCRP Complaint</text>
+    <text x="16" y="48" font-size="11" fill="#5B6472">Free-text + metadata</text>
+    <text x="16" y="62" font-size="10.5" fill="#8A93A0">fixtures/sample_complaints.csv</text>
+  </g>
+
+  <!-- Layer 2: Python pipeline (stacked) -->
+  <g transform="translate(330,96)">
+    <rect width="860" height="360" rx="16" fill="#FFFFFF" stroke="#E3E6EA"/>
+    <text x="20" y="28" font-size="13" font-weight="700" fill="#122B52">Python Pipeline &#8212; local, rule-based, offline-first (api/main.py wraps each module)</text>
+
+    <!-- row 1 -->
+    <g transform="translate(20,44)">
+      <rect width="190" height="76" rx="10" fill="#EAF0FB" stroke="#122B52" stroke-opacity="0.25"/>
+      <text x="12" y="24" font-size="12" font-weight="700" fill="#122B52">extractor.py</text>
+      <text x="12" y="42" font-size="10.5" fill="#3C4654">UPI/phone/domain/IFSC/</text>
+      <text x="12" y="56" font-size="10.5" fill="#3C4654">handle extraction</text>
+      <text x="12" y="70" font-size="9.5" fill="#8A93A0">DoS-bounded, per-token regex</text>
+    </g>
+    <g transform="translate(225,44)">
+      <rect width="190" height="76" rx="10" fill="#EAF0FB" stroke="#122B52" stroke-opacity="0.25"/>
+      <text x="12" y="24" font-size="12" font-weight="700" fill="#122B52">risk_scoring.py</text>
+      <text x="12" y="42" font-size="10.5" fill="#3C4654">Weighted red-flag score</text>
+      <text x="12" y="56" font-size="10.5" fill="#3C4654">(0&#8211;100, configurable)</text>
+      <text x="12" y="70" font-size="9.5" fill="#8A93A0">live-tunable via /api/config</text>
+    </g>
+    <g transform="translate(430,44)">
+      <rect width="190" height="76" rx="10" fill="#EAF0FB" stroke="#122B52" stroke-opacity="0.25"/>
+      <text x="12" y="24" font-size="12" font-weight="700" fill="#122B52">blacklist_check.py</text>
+      <text x="12" y="42" font-size="10.5" fill="#3C4654">Exact + fuzzy look-alike</text>
+      <text x="12" y="56" font-size="10.5" fill="#3C4654">domain correlation</text>
+      <text x="12" y="70" font-size="9.5" fill="#8A93A0">local CSV seed table</text>
+    </g>
+    <g transform="translate(635,44)">
+      <rect width="205" height="76" rx="10" fill="#EAF0FB" stroke="#122B52" stroke-opacity="0.25"/>
+      <text x="12" y="24" font-size="12" font-weight="700" fill="#122B52">classification.py</text>
+      <text x="12" y="42" font-size="10.5" fill="#3C4654">Fraud-type label +</text>
+      <text x="12" y="56" font-size="10.5" fill="#3C4654">confidence (LLM-optional)</text>
+      <text x="12" y="70" font-size="9.5" fill="#8A93A0">rule-based fallback always on</text>
+    </g>
+
+    <!-- row 2: new modules -->
+    <g transform="translate(20,138)">
+      <rect width="190" height="76" rx="10" fill="#FBEFF0" stroke="#8E1F2B" stroke-opacity="0.3"/>
+      <text x="12" y="24" font-size="12" font-weight="700" fill="#8E1F2B">self_critique.py</text>
+      <text x="12" y="42" font-size="10.5" fill="#3C4654">Adversarial 2nd pass:</text>
+      <text x="12" y="56" font-size="10.5" fill="#3C4654">"what would make this wrong?"</text>
+      <text x="12" y="70" font-size="9.5" fill="#8A93A0">PROTOTYPE_UNIQUES item 2</text>
+    </g>
+    <g transform="translate(225,138)">
+      <rect width="190" height="76" rx="10" fill="#FBEFF0" stroke="#8E1F2B" stroke-opacity="0.3"/>
+      <text x="12" y="24" font-size="12" font-weight="700" fill="#8E1F2B">fraud_ring.py</text>
+      <text x="12" y="42" font-size="10.5" fill="#3C4654">Cross-batch union-find on</text>
+      <text x="12" y="56" font-size="10.5" fill="#3C4654">shared UPI/phone/bank/domain</text>
+      <text x="12" y="70" font-size="9.5" fill="#8A93A0">PROTOTYPE_UNIQUES item 3</text>
+    </g>
+    <g transform="translate(430,138)">
+      <rect width="190" height="76" rx="10" fill="#FBEFF0" stroke="#8E1F2B" stroke-opacity="0.3"/>
+      <text x="12" y="24" font-size="12" font-weight="700" fill="#8E1F2B">jurisdiction.py</text>
+      <text x="12" y="42" font-size="10.5" fill="#3C4654">Fund-trail state-crossing</text>
+      <text x="12" y="56" font-size="10.5" fill="#3C4654">flag (not reassignment)</text>
+      <text x="12" y="70" font-size="9.5" fill="#8A93A0">new, research-grounded page</text>
+    </g>
+    <g transform="translate(635,138)">
+      <rect width="205" height="76" rx="10" fill="#FBEFF0" stroke="#8E1F2B" stroke-opacity="0.3"/>
+      <text x="12" y="24" font-size="12" font-weight="700" fill="#8E1F2B">golden_hour.py</text>
+      <text x="12" y="42" font-size="10.5" fill="#3C4654">1930 fund-freeze window</text>
+      <text x="12" y="56" font-size="10.5" fill="#3C4654">band + countdown</text>
+      <text x="12" y="70" font-size="9.5" fill="#8A93A0">new, research-grounded</text>
+    </g>
+
+    <!-- FastAPI row -->
+    <g transform="translate(20,232)">
+      <rect width="820" height="66" rx="10" fill="#122B52"/>
+      <text x="16" y="26" font-size="12.5" font-weight="700" fill="#FFFFFF">api/main.py &#8212; FastAPI (thin JSON wrapper, no logic duplicated)</text>
+      <text x="16" y="46" font-size="10.5" fill="#C9D3E3">/api/complaints &#183; /api/search &#183; /api/system-health &#183; /api/stats/overview &#183; /api/config(+weights) &#183; /api/audit-log</text>
+    </g>
+
+    <text x="20" y="332" font-size="10.5" fill="#8A93A0">Runtime deps: fastapi, uvicorn only. Detection/scoring/classification logic itself has zero third-party dependencies.</text>
+  </g>
+
+  <!-- Layer 3: Frontend -->
+  <g transform="translate(40,500)">
+    <rect width="1150" height="200" rx="16" fill="#FFFFFF" stroke="#E3E6EA"/>
+    <text x="20" y="28" font-size="13" font-weight="700" fill="#122B52">React + TypeScript Frontend (Vite, Tailwind v4, Framer Motion, React Router, Recharts) &#8212; 17 pages, zero shipped HTML</text>
+
+    <g transform="translate(20,44)">
+      <rect width="260" height="130" rx="10" fill="#F2F4F7"/>
+      <text x="14" y="22" font-size="11.5" font-weight="700" fill="#122B52">Core workflow</text>
+      <text x="14" y="42" font-size="10.5" fill="#3C4654">Login &#8594; Triage Dashboard &#8594;</text>
+      <text x="14" y="58" font-size="10.5" fill="#3C4654">Complaint Detail &#8594; Case Analysis</text>
+      <text x="14" y="74" font-size="10.5" fill="#3C4654">&amp; Sign-Off &#8594; Legal Document</text>
+      <text x="14" y="90" font-size="10.5" fill="#3C4654">Preview &#8594; Case Closure</text>
+    </g>
+    <g transform="translate(296,44)">
+      <rect width="260" height="130" rx="10" fill="#F2F4F7"/>
+      <text x="14" y="22" font-size="11.5" font-weight="700" fill="#122B52">Intelligence</text>
+      <text x="14" y="42" font-size="10.5" fill="#3C4654">Fraud-Ring Graph &#183; Jurisdiction</text>
+      <text x="14" y="58" font-size="10.5" fill="#3C4654">&amp; Fund-Trail Flags &#183; Indicator</text>
+      <text x="14" y="74" font-size="10.5" fill="#3C4654">Search &#183; Website Evidence</text>
+      <text x="14" y="90" font-size="10.5" fill="#3C4654">Capture</text>
+    </g>
+    <g transform="translate(572,44)">
+      <rect width="260" height="130" rx="10" fill="#F2F4F7"/>
+      <text x="14" y="22" font-size="11.5" font-weight="700" fill="#122B52">Ops &amp; oversight</text>
+      <text x="14" y="42" font-size="10.5" fill="#3C4654">System Health &#183; Admin/Scoring</text>
+      <text x="14" y="58" font-size="10.5" fill="#3C4654">Config &#183; Shift &amp; Daily Reports &#183;</text>
+      <text x="14" y="74" font-size="10.5" fill="#3C4654">Audit Log &#183; About &amp;</text>
+      <text x="14" y="90" font-size="10.5" fill="#3C4654">Engineering Transparency</text>
+    </g>
+    <g transform="translate(848,44)">
+      <rect width="282" height="130" rx="10" fill="#F2F4F7"/>
+      <text x="14" y="22" font-size="11.5" font-weight="700" fill="#122B52">lib/api.ts &#8212; safeFetch</text>
+      <text x="14" y="42" font-size="10.5" fill="#3C4654">Backend reachable &#8594; live data</text>
+      <text x="14" y="58" font-size="10.5" fill="#3C4654">Backend unreachable &#8594; local mock</text>
+      <text x="14" y="74" font-size="10.5" fill="#3C4654">data, UI shows "degraded" banner</text>
+      <text x="14" y="90" font-size="10.5" fill="#3C4654">&#8212; same honesty as LLM fallback</text>
+    </g>
+  </g>
+
+  <!-- Arrows -->
+  <line x1="260" y1="131" x2="325" y2="131" stroke="#5B6472" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="760" y1="456" x2="760" y2="495" stroke="#8E1F2B" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <text x="772" y="482" font-size="10.5" fill="#8E1F2B" font-weight="600">JSON over HTTP</text>
+</svg>
