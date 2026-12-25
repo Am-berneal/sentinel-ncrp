@@ -12,7 +12,8 @@
   <a href="#technical-architecture">Architecture</a> ·
   <a href="#legal-grounding">Legal Grounding</a> ·
   <a href="#human-in-the-loop-and-audit-trail">Human-in-the-Loop</a> ·
-  <a href="#offline-first-and-degraded-mode">Offline-First</a>
+  <a href="#offline-first-and-degraded-mode">Offline-First</a> ·
+  <a href="#how-it-works-key-code">How It Works</a>
   <br><br>
   <a href="#working-demo">Demo</a> ·
   <a href="#prerequisites">Prerequisites</a> ·
@@ -59,7 +60,7 @@ Detailed reasoning for each of these lives in [`PROTOTYPE_UNIQUES.md`](PROTOTYPE
 | 3 | **Cross-batch fraud-ring correlation** ([`fraud_ring.py`](fraud_ring.py)) | Correlates shared indicators across the *entire day's batch*, not just within one complaint — union-find over UPI/phone/bank/domain edges. |
 | 4 | **Jurisdiction & Multi-State Fund-Trail Flagging** ([`jurisdiction.py`](jurisdiction.py)) | NCRP already auto-assigns jurisdiction by address — this instead flags the real, documented gap: inter-state coordination once a mule-account trail crosses a state line ([Rajya Sabha reply](https://www.mha.gov.in/MHA1/Par2017/pdfs/par2022-pdfs/RS06042022/3908.pdf)). |
 | 5 | **1930 Golden-Hour fund-freeze countdown** ([`golden_hour.py`](golden_hour.py)) | Turns the publicized ~70–80%-within-the-first-hour fund-freeze success rate into a live per-complaint countdown, not a buried timestamp. |
-| 6 | **Live, officer-configurable risk weights** ([`/api/config`](api/main.py)) | The spec explicitly requires scoring to be "configurable by the Cyber Crime Wing." Admin Settings exposes real sliders wired to the real `RED_FLAG_WEIGHTS` dict — moving one measurably changes the next complaint's score. |
+| 6 | **Live, officer-configurable risk weights** ([`/api/config`](api/main.py)) | The spec explicitly requires scoring to be "configurable by the Cyber Crime Wing." [Admin Settings](frontend/src/pages/AdminSettings.tsx) exposes real sliders wired to the real [`RED_FLAG_WEIGHTS`](risk_scoring.py) dict — moving one measurably changes the next complaint's score. |
 | 7 | **Sahyog-compatible export, scoped honestly** | Exports match the field format MHA/I4C's Sahyog portal nodal officers already submit — but given the portal's [ongoing legal scrutiny](https://thewire.in/), this *never* claims submission automation. |
 | 8 | **Bilingual UI (EN / தமிழ்), not bilingual extraction** | UI chrome is translated; raw complaint text and officer notes are never machine-translated, preserving evidentiary fidelity. |
 
@@ -71,10 +72,10 @@ Detailed reasoning for each of these lives in [`PROTOTYPE_UNIQUES.md`](PROTOTYPE
 
 **Three layers, one honesty principle carried through all of them:** an AI/automation failure degrades visibly, it never fails silently.
 
-- **Python pipeline** (`extractor.py` → `risk_scoring.py` → `blacklist_check.py` → `classification.py` → `self_critique.py` → `fraud_ring.py` → `jurisdiction.py` → `golden_hour.py`) — pure standard library except the two new modules' math; zero third-party runtime dependencies in the detection logic itself. Every module has its own test file under [`tests/`](tests/).
-- **`api/main.py`** — a thin [FastAPI](https://fastapi.tiangolo.com/) wrapper. It imports the pipeline modules directly and reshapes their output into JSON; it does not reimplement any detection or scoring logic. Endpoints: `/api/complaints`, `/api/complaints/{id}`, `/api/search`, `/api/system-health`, `/api/stats/overview`, `/api/config` (+ `/api/config/weights` for live tuning), `/api/audit-log`, `/api/complaints/{id}/confirm`.
-- **React + TypeScript frontend** (`frontend/`) — Vite, Tailwind v4 (CSS-first `@theme` tokens matching the TN Police navy/gold/crimson palette), Framer Motion (animation on every page), React Router, Recharts. `src/lib/api.ts`'s `safeFetch` degrades to local mock data with a visible "degraded" banner if the backend is unreachable — the same fallback-and-say-so principle `classification.py` already uses for LLM failures, applied one layer up.
-- **Trust & compliance layer** (`legal_documents.py`, `website_evidence.py`, `persistence.py`) — sits beside the detection pipeline, not inside it: drafts the two legal documents the spec requires, performs a bounded, read-only metadata check on a reported website (DNS/HTTP-HEAD/TLS only — never renders or downloads the page), and persists every human sign-off to a tamper-evident, hash-chained log on disk.
+- **Python pipeline** ([`extractor.py`](extractor.py) → [`risk_scoring.py`](risk_scoring.py) → [`blacklist_check.py`](blacklist_check.py) → [`classification.py`](classification.py) → [`self_critique.py`](self_critique.py) → [`fraud_ring.py`](fraud_ring.py) → [`jurisdiction.py`](jurisdiction.py) → [`golden_hour.py`](golden_hour.py)) — pure standard library except the two new modules' math; zero third-party runtime dependencies in the detection logic itself. Every module has its own test file under [`tests/`](tests/).
+- **[`api/main.py`](api/main.py)** — a thin [FastAPI](https://fastapi.tiangolo.com/) wrapper. It imports the pipeline modules directly and reshapes their output into JSON; it does not reimplement any detection or scoring logic. Endpoints: `/api/complaints`, `/api/complaints/{id}`, `/api/search`, `/api/system-health`, `/api/stats/overview`, `/api/config` (+ `/api/config/weights` for live tuning), `/api/audit-log` (+ [`/api/audit-log/integrity`](api/main.py)), `/api/complaints/{id}/confirm`.
+- **React + TypeScript frontend** ([`frontend/`](frontend/)) — Vite, Tailwind v4 (CSS-first `@theme` tokens matching the TN Police navy/gold/crimson palette), Framer Motion (animation on every page), React Router, Recharts. [`frontend/src/lib/api.ts`](frontend/src/lib/api.ts)'s `safeFetch` degrades to local mock data with a visible "degraded" banner if the backend is unreachable — the same fallback-and-say-so principle [`classification.py`](classification.py) already uses for LLM failures, applied one layer up.
+- **Trust & compliance layer** ([`legal_documents.py`](legal_documents.py), [`website_evidence.py`](website_evidence.py), [`persistence.py`](persistence.py)) — sits beside the detection pipeline, not inside it: drafts the two legal documents the spec requires, performs a bounded, read-only metadata check on a reported website (DNS/HTTP-HEAD/TLS only — never renders or downloads the page), and persists every human sign-off to a tamper-evident, hash-chained log on disk.
 
 ## Legal Grounding
 
@@ -91,7 +92,7 @@ The spec's single overriding requirement — *mandatory human verification of ev
 
 - **Case Analysis & Sign-Off** ([`CaseAnalysisSignOff.tsx`](frontend/src/pages/CaseAnalysisSignOff.tsx)) is where an officer confirms or rejects each AI-extracted indicator individually; signing off calls the real `/api/complaints/{id}/confirm` endpoint — it does not just flip local React state.
 - That confirmation, and every other write-worthy officer action, is appended to a **hash-chained audit log** ([`persistence.py`](persistence.py)): each entry's hash incorporates the previous entry's hash, so any tampering or reordering breaks the chain and is detectable, not just logged-and-trusted.
-- The chain is protected by **real cross-process file locking** (POSIX `fcntl.flock`, with a documented fallback warning on platforms without it) around every read-modify-write — verified by a test that spawns five genuine OS subprocesses appending concurrently and asserts all entries land with an intact chain (`tests/test_persistence.py`).
+- The chain is protected by **real cross-process file locking** (POSIX `fcntl.flock`, with a documented fallback warning on platforms without it) around every read-modify-write — verified by a test that spawns five genuine OS subprocesses appending concurrently and asserts all entries land with an intact chain ([`tests/test_persistence.py`](tests/test_persistence.py)).
 - `/api/audit-log/integrity` and the [Audit Log](frontend/src/pages/AuditLog.tsx) page's integrity badge actually **re-walk the chain** and report the first broken link, if any — not a decorative "verified" icon.
 - Until that human step happens, every AI-derived value in the UI renders with the dashed-border **"AI-Suggested · Unverified"** treatment described in [Design](#design) — the visual rule and the backend audit trail enforce the same requirement from two directions.
 
@@ -99,10 +100,53 @@ The spec's single overriding requirement — *mandatory human verification of ev
 
 Deployability inside a Cyber Crime Wing office with no guaranteed internet access, and no dependence on a paid LLM API, is treated as a first-class requirement rather than a fallback feature:
 
-- The entire detection pipeline (`extractor.py` → `golden_hour.py`) runs on the Python standard library with **zero network calls and zero third-party runtime dependencies** in the detection logic itself; an optional LLM layer is wired to be *additive* confidence only, never a hard dependency — `classification.py` always has a rule-based path to fall back to.
+- The entire detection pipeline ([`extractor.py`](extractor.py) → [`golden_hour.py`](golden_hour.py)) runs on the Python standard library with **zero network calls and zero third-party runtime dependencies** in the detection logic itself; an optional LLM layer is wired to be *additive* confidence only, never a hard dependency — [`classification.py`](classification.py) always has a rule-based path to fall back to.
 - The frontend mirrors the same principle one layer up: `frontend/src/lib/api.ts`'s `safeFetch` degrades to local fixture-shaped mock data with a visible **"degraded"** banner ([`OfflineBanner.tsx`](frontend/src/components/OfflineBanner.tsx)) the moment the backend is unreachable, rather than silently showing stale data as if it were live.
 - [System Health](frontend/src/pages/SystemHealth.tsx) lets an officer toggle a simulated-offline view on demand, so the degraded state can be demonstrated without actually having to kill the backend.
-- `website_evidence.py`'s automated check is itself bounded and safe-by-default: DNS lookup, an HTTP `HEAD` request, and a TLS certificate read only — it never renders, screenshots, or downloads the reported page's content.
+- [`website_evidence.py`](website_evidence.py)'s automated check is itself bounded and safe-by-default: DNS lookup, an HTTP `HEAD` request, and a TLS certificate read only — it never renders, screenshots, or downloads the reported page's content.
+
+## How It Works: Key Code
+
+The snippets below are copied verbatim from the running code, not illustrative pseudocode — each maps directly to a numbered requirement in [Problem Statement](#problem-statement).
+
+**1 — Indicator extraction** ([`extractor.py`](extractor.py)): bounded, DoS-safe regexes for every indicator type the spec lists (UPI, phone, bank account, IFSC, domain, social handle):
+
+```python
+_PHONE_RE = re.compile(r"(?<!\d)(?:\+?91[-\s]?)?([6-9]\d{9})(?!\d)")
+_BANK_ACCOUNT_RE = re.compile(r"\b\d{9,18}\b")
+_IFSC_RE = re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")
+_INSTAGRAM_RE = re.compile(r"(?<![\w.])@([a-zA-Z0-9._]{2,30})\b")
+```
+
+**3 — Configurable, explainable risk scoring** ([`risk_scoring.py`](risk_scoring.py)): a plain, officer-editable weight table — not an opaque ML score — the same dict object [Admin Settings](frontend/src/pages/AdminSettings.tsx)'s sliders write to live via [`/api/config/weights`](api/main.py):
+
+```python
+RED_FLAG_WEIGHTS = {
+    "crypto_only_payment": 18,
+    "gift_card_request": 18,
+    "personal_account_for_business_claim": 13,
+    "anonymous_fund_transfer": 13,
+    "multiple_unrelated_payment_ids": 9,
+    "payment_domain_mismatch": 9,
+    "urgent_payment_demand": 9,
+    "remote_access_app_requested": 11,
+}
+```
+
+**Mandatory human-in-the-loop, enforced in storage, not just in the UI** ([`persistence.py`](persistence.py)): every officer sign-off is chained to the previous entry's hash, under a real cross-process lock, so the audit trail behind [Case Analysis & Sign-Off](frontend/src/pages/CaseAnalysisSignOff.tsx) and the [Audit Log](frontend/src/pages/AuditLog.tsx) is tamper-evident, not just tamper-logged:
+
+```python
+def append(self, entry: dict) -> dict:
+    with _LOCK, _file_lock(self._path):
+        entries = self._read()
+        prev_hash = entries[0]["_entry_hash"] if entries else _GENESIS_HASH
+        stamped = dict(entry)
+        stamped["_prev_hash"] = prev_hash
+        stamped["_entry_hash"] = _entry_hash(prev_hash, {**entry, "_prev_hash": prev_hash})
+        entries.insert(0, stamped)  # newest first
+        self._write(entries)
+        return stamped
+```
 
 ## Working Demo
 
@@ -217,13 +261,13 @@ This project keeps an explicit, running engineering-transparency log instead of 
 
 ## Known Limitations
 
-Stated here in the open, not just in `UNTESTED_CONDITIONS.md`:
+Stated here in the open, not just in [`UNTESTED_CONDITIONS.md`](UNTESTED_CONDITIONS.md):
 
-- No LLM is actually wired in — `classify_fraud_type` always runs the rule-based fallback path in this prototype. The System Health chart's rule/LLM mix uses illustrative demo numbers, labeled as such.
-- `jurisdiction.py`'s IFSC→state lookup is a 5-entry demo table covering only this project's fixture data, not a general IFSC resolver.
-- `golden_hour.py`'s likelihood bands are quoted from public 1930-helpline reporting, not a model trained on this project's own outcome data.
+- No LLM is actually wired in — [`classify_fraud_type`](classification.py) always runs the rule-based fallback path in this prototype. The System Health chart's rule/LLM mix uses illustrative demo numbers, labeled as such.
+- [`jurisdiction.py`](jurisdiction.py)'s IFSC→state lookup is a 5-entry demo table covering only this project's fixture data, not a general IFSC resolver.
+- [`golden_hour.py`](golden_hour.py)'s likelihood bands are quoted from public 1930-helpline reporting, not a model trained on this project's own outcome data.
 - Officer sessions (frontend-only, by design) and live-tuned scoring weights are still held in memory only and reset on a backend restart; the audit log and officer confirmations, by contrast, are now durably persisted and hash-chained on disk (see [Human-in-the-Loop and Audit Trail](#human-in-the-loop-and-audit-trail)) — that gap has been closed, this one has not.
-- `website_evidence.py`'s check has never been exercised against a real live network — only against local fixtures — since this sandbox's outbound network is restricted; the DNS/HEAD/TLS logic itself is unit-tested, but not yet proven against the open internet.
+- [`website_evidence.py`](website_evidence.py)'s check has never been exercised against a real live network — only against local fixtures — since this sandbox's outbound network is restricted; the DNS/HEAD/TLS logic itself is unit-tested, but not yet proven against the open internet.
 - Tamil UI strings are the builder's own translation, not yet reviewed by a native speaker or officer.
 
 ## License
