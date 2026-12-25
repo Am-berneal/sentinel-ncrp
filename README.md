@@ -13,7 +13,8 @@
   <a href="#legal-grounding">Legal Grounding</a> ·
   <a href="#human-in-the-loop-and-audit-trail">Human-in-the-Loop</a> ·
   <a href="#offline-first-and-degraded-mode">Offline-First</a> ·
-  <a href="#how-it-works-key-code">How It Works</a>
+  <a href="#how-it-works-key-code">How It Works</a> ·
+  <a href="#results-on-real-complaint-data">Results</a>
   <br><br>
   <a href="#working-demo">Demo</a> ·
   <a href="#prerequisites">Prerequisites</a> ·
@@ -148,6 +149,45 @@ def append(self, entry: dict) -> dict:
         return stamped
 ```
 
+## Results on Real Complaint Data
+
+Every other number in this README comes from [`fixtures/sample_complaints.csv`](fixtures/sample_complaints.csv) — **clean, hand-written synthetic text**, shaped specifically to exercise each code path. It is good for regression-testing the code's own logic, but it is not evidence the system works on how people actually write complaints. This section instead reports what the pipeline actually produces on [`fixtures/real_dataset_sample.csv`](fixtures/real_dataset_sample.csv) — 10 rows taken **verbatim, unedited** from [Dev523/Crime-Reports-Dataset](https://huggingface.co/datasets/Dev523/Crime-Reports-Dataset) on Hugging Face (Apache-2.0, ~125k rows, appears derived from the real I4C/NCRP dataset released during the CyberGuard AI Hackathon) — real run-on sentences, missing punctuation, bank names spelled as prose instead of structured fields.
+
+Reproducible with one command, no fixture editing required:
+
+```bash
+python run_real_dataset_report.py
+```
+
+**Actual output, this session, unedited:**
+
+| Row | NCRP Category (real label) | Extractable signal? | Risk level | AI fraud-type suggestion | Confidence | Self-critique concerns raised |
+|---|---|---|---|---|---|---|
+| 1 | Online and Social Media Related Crime | No | Low (0.0%) | Suspicious — category undetermined | 0.20 | 2 |
+| 2 | Online Financial Fraud | No | Low (0.0%) | Suspicious — category undetermined | 0.20 | 2 |
+| 3 | Online Financial Fraud | **Yes** | Low (0.0%) | Suspicious — category undetermined | 0.20 | 2 |
+| 4 | Online Financial Fraud | No | Low (0.0%) | Fake banking/financial | 0.45 | 2 |
+| 5 | Online Financial Fraud | No | Low (0.0%) | Suspicious — category undetermined | 0.20 | 2 |
+| 6 | Online and Social Media Related Crime | No | Low (0.0%) | Suspicious — category undetermined | 0.20 | 2 |
+| 7 | Online Financial Fraud | **Yes** | Low (0.0%) | Suspicious — category undetermined | 0.20 | 2 |
+| 8 | Online Financial Fraud | No | Low (0.0%) | Suspicious — category undetermined | 0.20 | 2 |
+| 9 | Online Financial Fraud | No | Low (0.0%) | Suspicious — category undetermined | 0.20 | 2 |
+| 10 | Any Other Cyber Crime | **Yes** | Low (16.9%) | Other cyber-fraud | 0.45 | 3 |
+
+**Summary, computed, not estimated:**
+
+| Metric | Value |
+|---|---|
+| Rows producing at least one extractable indicator | 3 / 10 |
+| Rows triggering a payment-risk red flag | 1 / 10 |
+| Mean classification confidence | 0.25 |
+| Mean self-critique concerns raised per row | 2.1 |
+| Rows the self-critique pass flagged as low-confidence or under-corroborated | 10 / 10 |
+
+**Read honestly, not generously:** on this real sample, the regex-only extraction layer finds a signal in only 3 of 10 complaints, and the self-critique pass ([`self_critique.py`](self_critique.py)) correctly flags every single classification as low-confidence or under-corroborated — it is doing its job of refusing to let an 8-of-10 "undetermined" result look more confident than it is. The gap is already named, not hidden: [`tests/test_realistic_data.py`](tests/test_realistic_data.py) encodes this exact finding as a locked-in regression test, and documents two specific causes — free-form prose with no structured identifier at all (a name instead of a handle), and at least one domain with stripped punctuation ("Vimeocom" instead of "Vimeo.com") that the current dot-dependent domain regex cannot see. This is precisely the gap the spec's optional LLM-classification layer exists to close; this prototype reports it rather than papering over it with a weakened assertion.
+
+**On sample size:** this sandbox has no outbound network path to Hugging Face's file storage, so only the 10-row sample already vendored into [`fixtures/real_dataset_sample.csv`](fixtures/real_dataset_sample.csv) could be run here — not the full ~125k-row dataset. Ten rows is a real but small sample; treat the table above as a documented finding on that sample, not a statistically representative benchmark. Re-running [`run_real_dataset_report.py`](run_real_dataset_report.py) against the full `train.csv`/`test.csv` from the dataset's repo, somewhere with normal internet access, is the natural next step before citing these numbers as general performance.
+
 ## Working Demo
 
 All screenshots below are **real captures of the running application** (Playwright, headless Chromium) hitting the live FastAPI backend over real fixture data — not mockups.
@@ -227,9 +267,11 @@ cyberpatrol/
 ├── extractor.py, risk_scoring.py, blacklist_check.py, classification.py   # Core pipeline (spec floor)
 ├── self_critique.py, fraud_ring.py, jurisdiction.py, golden_hour.py       # New agentic/research-grounded modules
 ├── demo.py                                                                # Offline CLI demo, no server needed
+├── run_real_dataset_report.py                                            # Reproduces the Results section's numbers
+├── legal_documents.py, website_evidence.py, persistence.py               # Trust & compliance layer
 ├── api/main.py                                                           # FastAPI wrapper (JSON only, no new logic)
-├── fixtures/                                                             # Sample + real-dataset-derived complaints, blacklist seed
-├── tests/                                                                # 64 pytest tests, one file per module
+├── fixtures/                                                             # Synthetic sample + real-dataset-derived complaints, blacklist seed
+├── tests/                                                                # 86 pytest tests, one file per module
 ├── frontend/                                                             # React + TypeScript app (17 pages)
 │   └── src/{pages,components,lib,types,i18n}/
 ├── branding/                                                             # Approved logo asset
@@ -268,6 +310,7 @@ Stated here in the open, not just in [`UNTESTED_CONDITIONS.md`](UNTESTED_CONDITI
 - [`golden_hour.py`](golden_hour.py)'s likelihood bands are quoted from public 1930-helpline reporting, not a model trained on this project's own outcome data.
 - Officer sessions (frontend-only, by design) and live-tuned scoring weights are still held in memory only and reset on a backend restart; the audit log and officer confirmations, by contrast, are now durably persisted and hash-chained on disk (see [Human-in-the-Loop and Audit Trail](#human-in-the-loop-and-audit-trail)) — that gap has been closed, this one has not.
 - [`website_evidence.py`](website_evidence.py)'s check has never been exercised against a real live network — only against local fixtures — since this sandbox's outbound network is restricted; the DNS/HEAD/TLS logic itself is unit-tested, but not yet proven against the open internet.
+- The [real-data results](#results-on-real-complaint-data) above are measured on only 10 real rows — the full ~125k-row source dataset could not be downloaded into this sandbox (no outbound path to Hugging Face's file storage); the 3/10 signal rate is a genuine, reproducible finding on that sample, not a validated benchmark.
 - Tamil UI strings are the builder's own translation, not yet reviewed by a native speaker or officer.
 
 ## License
