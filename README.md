@@ -10,6 +10,10 @@
   <a href="#our-solution">Solution</a> ·
   <a href="#key-differentiators">Differentiators</a> ·
   <a href="#technical-architecture">Architecture</a> ·
+  <a href="#legal-grounding">Legal Grounding</a> ·
+  <a href="#human-in-the-loop-and-audit-trail">Human-in-the-Loop</a> ·
+  <a href="#offline-first-and-degraded-mode">Offline-First</a>
+  <br><br>
   <a href="#working-demo">Demo</a> ·
   <a href="#prerequisites">Prerequisites</a> ·
   <a href="#getting-started">Getting Started</a> ·
@@ -70,6 +74,35 @@ Detailed reasoning for each of these lives in [`PROTOTYPE_UNIQUES.md`](PROTOTYPE
 - **Python pipeline** (`extractor.py` → `risk_scoring.py` → `blacklist_check.py` → `classification.py` → `self_critique.py` → `fraud_ring.py` → `jurisdiction.py` → `golden_hour.py`) — pure standard library except the two new modules' math; zero third-party runtime dependencies in the detection logic itself. Every module has its own test file under [`tests/`](tests/).
 - **`api/main.py`** — a thin [FastAPI](https://fastapi.tiangolo.com/) wrapper. It imports the pipeline modules directly and reshapes their output into JSON; it does not reimplement any detection or scoring logic. Endpoints: `/api/complaints`, `/api/complaints/{id}`, `/api/search`, `/api/system-health`, `/api/stats/overview`, `/api/config` (+ `/api/config/weights` for live tuning), `/api/audit-log`, `/api/complaints/{id}/confirm`.
 - **React + TypeScript frontend** (`frontend/`) — Vite, Tailwind v4 (CSS-first `@theme` tokens matching the TN Police navy/gold/crimson palette), Framer Motion (animation on every page), React Router, Recharts. `src/lib/api.ts`'s `safeFetch` degrades to local mock data with a visible "degraded" banner if the backend is unreachable — the same fallback-and-say-so principle `classification.py` already uses for LLM failures, applied one layer up.
+- **Trust & compliance layer** (`legal_documents.py`, `website_evidence.py`, `persistence.py`) — sits beside the detection pipeline, not inside it: drafts the two legal documents the spec requires, performs a bounded, read-only metadata check on a reported website (DNS/HTTP-HEAD/TLS only — never renders or downloads the page), and persists every human sign-off to a tamper-evident, hash-chained log on disk.
+
+## Legal Grounding
+
+The spec's legal-drafting requirement (section (e)) is treated as a legal-accuracy problem, not a templating problem — [`legal_documents.py`](legal_documents.py) drafts both documents from each complaint's own extracted data, verified against the current statute text rather than assumed:
+
+- **Section 63 Bharatiya Sakshya Adhiniyam (BSA) evidence certificate** — cites the *current* electronic-evidence provision, not the repealed Evidence Act §65B that most reference implementations still reach for. Modeled as the actual prescribed **two-part Schedule form** under Section 63(4)(c): **Part A**, filled and signed by "the party" in lawful control of the source device, attesting it was working properly and fed data in the ordinary course of business; and **Part B**, filled and signed *separately* by a cyber-forensics expert, re-confirming device identity and the hash value(s) — two different people, two different signature blocks, not one "Certifying Officer" line.
+- **Who may sign Part B** was re-checked against a 2026 Supreme Court judgment, *Pune Bar Association v. Union of India*, which upheld Section 63(4)'s constitutionality and **rejected** a narrower Madras High Court reading that only a Section 79A-notified "Examiner of Electronic Evidence" could sign — any qualified cyber-forensics expert may. The certificate's declarant placeholder cites this directly rather than silently assuming the narrower reading.
+- **Section 79(3)(b) IT Act takedown item** — drafted as a "**reasoned intimation**", per the 2025 amendment to IT Rule 3(1)(d), not as a Section 69A-style blocking *order* (MeitY's own guidance explicitly warns against that framing). It states the issuing officer's rank/designation, records a reason rather than only citing the section, and states the intermediary's compliance window.
+- **Every document generated is a draft, pending an officer/nodal signature — never auto-filed.** See [Legal Document Preview](frontend/src/pages/LegalDocumentPreview.tsx) and the full reasoning trail in [`DECISIONS.md`](DECISIONS.md).
+
+## Human-in-the-Loop and Audit Trail
+
+The spec's single overriding requirement — *mandatory human verification of every AI output* — is backed by a real, durable record, not just a UI convention:
+
+- **Case Analysis & Sign-Off** ([`CaseAnalysisSignOff.tsx`](frontend/src/pages/CaseAnalysisSignOff.tsx)) is where an officer confirms or rejects each AI-extracted indicator individually; signing off calls the real `/api/complaints/{id}/confirm` endpoint — it does not just flip local React state.
+- That confirmation, and every other write-worthy officer action, is appended to a **hash-chained audit log** ([`persistence.py`](persistence.py)): each entry's hash incorporates the previous entry's hash, so any tampering or reordering breaks the chain and is detectable, not just logged-and-trusted.
+- The chain is protected by **real cross-process file locking** (POSIX `fcntl.flock`, with a documented fallback warning on platforms without it) around every read-modify-write — verified by a test that spawns five genuine OS subprocesses appending concurrently and asserts all entries land with an intact chain (`tests/test_persistence.py`).
+- `/api/audit-log/integrity` and the [Audit Log](frontend/src/pages/AuditLog.tsx) page's integrity badge actually **re-walk the chain** and report the first broken link, if any — not a decorative "verified" icon.
+- Until that human step happens, every AI-derived value in the UI renders with the dashed-border **"AI-Suggested · Unverified"** treatment described in [Design](#design) — the visual rule and the backend audit trail enforce the same requirement from two directions.
+
+## Offline-First and Degraded Mode
+
+Deployability inside a Cyber Crime Wing office with no guaranteed internet access, and no dependence on a paid LLM API, is treated as a first-class requirement rather than a fallback feature:
+
+- The entire detection pipeline (`extractor.py` → `golden_hour.py`) runs on the Python standard library with **zero network calls and zero third-party runtime dependencies** in the detection logic itself; an optional LLM layer is wired to be *additive* confidence only, never a hard dependency — `classification.py` always has a rule-based path to fall back to.
+- The frontend mirrors the same principle one layer up: `frontend/src/lib/api.ts`'s `safeFetch` degrades to local fixture-shaped mock data with a visible **"degraded"** banner ([`OfflineBanner.tsx`](frontend/src/components/OfflineBanner.tsx)) the moment the backend is unreachable, rather than silently showing stale data as if it were live.
+- [System Health](frontend/src/pages/SystemHealth.tsx) lets an officer toggle a simulated-offline view on demand, so the degraded state can be demonstrated without actually having to kill the backend.
+- `website_evidence.py`'s automated check is itself bounded and safe-by-default: DNS lookup, an HTTP `HEAD` request, and a TLS certificate read only — it never renders, screenshots, or downloads the reported page's content.
 
 ## Working Demo
 
@@ -167,7 +200,7 @@ cyberpatrol/
 python -m pytest -q
 ```
 
-64/64 tests passing — covering DoS-safety regex bounds, extraction edge cases (including a [live-found bug](REVIEW_NOTES.md) fixed this session), risk scoring, blacklist fuzzy-matching, classification fallback behavior, the new self-critique/fraud-ring/jurisdiction/golden-hour modules, and a realistic-data smoke test.
+86/86 tests passing — covering DoS-safety regex bounds, extraction edge cases (including a [live-found bug](REVIEW_NOTES.md) fixed this session), risk scoring, blacklist fuzzy-matching, classification fallback behavior, the self-critique/fraud-ring/jurisdiction/golden-hour modules, legal-document structure, bounded website-evidence checks, a realistic-data smoke test, and a real-multi-process concurrency test for the hash-chained audit log.
 
 ```bash
 cd frontend && npm run build   # tsc -b && vite build — typechecks and builds all 17 pages
@@ -189,7 +222,8 @@ Stated here in the open, not just in `UNTESTED_CONDITIONS.md`:
 - No LLM is actually wired in — `classify_fraud_type` always runs the rule-based fallback path in this prototype. The System Health chart's rule/LLM mix uses illustrative demo numbers, labeled as such.
 - `jurisdiction.py`'s IFSC→state lookup is a 5-entry demo table covering only this project's fixture data, not a general IFSC resolver.
 - `golden_hour.py`'s likelihood bands are quoted from public 1930-helpline reporting, not a model trained on this project's own outcome data.
-- Officer sessions, the audit log, and live-tuned scoring weights are held in memory only — nothing persists across a backend restart.
+- Officer sessions (frontend-only, by design) and live-tuned scoring weights are still held in memory only and reset on a backend restart; the audit log and officer confirmations, by contrast, are now durably persisted and hash-chained on disk (see [Human-in-the-Loop and Audit Trail](#human-in-the-loop-and-audit-trail)) — that gap has been closed, this one has not.
+- `website_evidence.py`'s check has never been exercised against a real live network — only against local fixtures — since this sandbox's outbound network is restricted; the DNS/HEAD/TLS logic itself is unit-tested, but not yet proven against the open internet.
 - Tamil UI strings are the builder's own translation, not yet reviewed by a native speaker or officer.
 
 ## License
