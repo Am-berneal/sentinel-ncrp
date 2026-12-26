@@ -28,35 +28,11 @@ export function TopBar() {
 
   return (
     <header className="sticky top-0 z-30 bg-primary text-on-primary border-b border-primary-container">
+      {/* Row 1: logo, language toggle, officer info, logout. Always one line. */}
       <div className="flex items-center justify-between px-page-margin py-gutter-sm gap-gutter-lg">
         <Link to="/dashboard" className="flex items-center gap-gutter-sm shrink-0">
           <img src={logo} alt="SENTINEL-NCRP" className="h-8 w-auto" />
         </Link>
-
-        <nav className="hidden lg:flex items-center gap-gutter-xs overflow-x-auto">
-          {NAV_ITEMS.map((item) => {
-            const active = location.pathname.startsWith(item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="relative px-gutter-sm py-gutter-xs rounded-sm text-label-sm font-label whitespace-nowrap flex items-center gap-1 text-primary-container hover:text-on-primary transition-colors duration-100"
-              >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  {item.icon}
-                </span>
-                {t[item.labelKey]}
-                {active && (
-                  <motion.span
-                    layoutId="nav-underline"
-                    className="absolute left-2 right-2 -bottom-[1px] h-[2px] bg-secondary rounded-full"
-                    transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
 
         <div className="flex items-center gap-gutter-md shrink-0">
           <div
@@ -108,6 +84,38 @@ export function TopBar() {
           </button>
         </div>
       </div>
+
+      {/*
+        Row 2: the full nav item list, on its own full-width row.
+        flex-wrap (not overflow-x-auto) so that on a narrower window every
+        item wraps onto a second (or third) line instead of being pushed
+        off-screen behind a horizontal scrollbar -- every item is always
+        visible, nothing is ever hidden behind scrolling or a dropdown.
+      */}
+      <nav className="hidden md:flex flex-wrap items-center gap-x-gutter-xs gap-y-1 px-page-margin pb-gutter-sm">
+        {NAV_ITEMS.map((item) => {
+          const active = location.pathname.startsWith(item.to);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="relative px-gutter-sm py-gutter-xs rounded-sm text-label-sm font-label whitespace-nowrap flex items-center gap-1 text-primary-container hover:text-on-primary transition-colors duration-100"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                {item.icon}
+              </span>
+              {t[item.labelKey]}
+              {active && (
+                <motion.span
+                  layoutId="nav-underline"
+                  className="absolute left-2 right-2 -bottom-[1px] h-[2px] bg-secondary rounded-full"
+                  transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+                />
+              )}
+            </Link>
+          );
+        })}
+      </nav>
     </header>
   );
 }
