@@ -29,6 +29,26 @@ const MOCK_CONFIG: PipelineConfig = {
   max_complaint_text_length: 8000,
 };
 
+export interface BlacklistEntry {
+  domain: string;
+  status: "trusted" | "reported" | "blacklisted";
+  source: string;
+  reason: string;
+}
+
+// Mirrors fixtures/blacklist_seed.csv, the same local intelligence table
+// blacklist_check.py actually scores every complaint's domains against --
+// not an invented fallback list, so even the degraded/offline view matches
+// what the real pipeline uses.
+const MOCK_BLACKLIST: BlacklistEntry[] = [
+  { domain: "statebank-verify.net", status: "blacklisted", source: "internal_intel", reason: "phishing - bank impersonation" },
+  { domain: "cryptoxgains.net", status: "blacklisted", source: "internal_intel", reason: "crypto investment scam" },
+  { domain: "paypal-secure-verify.com", status: "reported", source: "ncrp_previous_complaint", reason: "phishing - payment service impersonation" },
+  { domain: "incometax-refund-status.co.in", status: "blacklisted", source: "internal_intel", reason: "fake government portal" },
+  { domain: "sbi.co.in", status: "trusted", source: "internal_intel", reason: "legitimate bank domain" },
+  { domain: "paypal.com", status: "trusted", source: "internal_intel", reason: "legitimate payment service" },
+];
+
 const MOCK_STATS_OVERVIEW: StatsOverview = {
   total_complaints: MOCK_COMPLAINTS.length,
   escalated_count: MOCK_COMPLAINTS.filter((c) => c.triage_state === "escalate_now").length,
@@ -93,6 +113,10 @@ export async function searchByIndicator(query: string) {
 
 export function getConfig() {
   return safeFetch<PipelineConfig>("/api/config", MOCK_CONFIG);
+}
+
+export function getBlacklist() {
+  return safeFetch<BlacklistEntry[]>("/api/blacklist", MOCK_BLACKLIST);
 }
 
 export async function updateWeight(flag: string, weight: number, officerRole: string) {

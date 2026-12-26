@@ -7,11 +7,11 @@ import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Table, type Column } from "../components/Table";
 import { EmptyState } from "../components/EmptyState";
+import { OfflineBanner } from "../components/OfflineBanner";
 import { useLocale } from "../i18n/LocaleContext";
 import { useSession } from "../lib/session";
-import { getConfig, updateWeight } from "../lib/api";
+import { getConfig, updateWeight, getBlacklist } from "../lib/api";
 import type { PipelineConfig } from "../types/domain";
-import { OFFICERS, PRIMARY_CASE } from "../lib/scenario";
 
 // Nodal-officer-only control panel: lets the Cyber Crime Wing retune each
 // risk-scoring red flag's weight (the spec's "configurable rules-based
@@ -36,17 +36,9 @@ type Status = "trusted" | "reported" | "blacklisted";
 interface Entry {
   domain: string;
   status: Status;
-  dateAdded: string;
-  addedBy: string;
+  source: string;
+  reason: string;
 }
-
-const SEED: Entry[] = [
-  { domain: "sbi.co.in", status: "trusted", dateAdded: "01 Jan 2026", addedBy: "Seed dataset" },
-  { domain: "paypal.com", status: "trusted", dateAdded: "01 Jan 2026", addedBy: "Seed dataset" },
-  { domain: PRIMARY_CASE.phishingDomain, status: "blacklisted", dateAdded: "25 Dec 2026", addedBy: OFFICERS.io.name },
-  { domain: "statebank-verify.net", status: "blacklisted", dateAdded: "24 Dec 2026", addedBy: OFFICERS.io.name },
-  { domain: "investquick-returns.com", status: "reported", dateAdded: "24 Dec 2026", addedBy: OFFICERS.io.name },
-];
 
 const STATUS_BADGE: Record<Status, "officer-confirmed" | "warning" | "escalate"> = {
   trusted: "officer-confirmed",
@@ -58,7 +50,15 @@ export function AdminSettings() {
   const { t } = useLocale();
   const { officer } = useSession();
   const canEdit = officer?.role === "nodal_officer";
-  const [entries, setEntries] = useState(SEED);
+  // This table previously seeded itself from a hand-written array that
+  // didn't match fixtures/blacklist_seed.csv at all -- a domain that was
+  // never in the real table ("investquick-returns.com"), a real
+  // blacklisted domain missing entirely, and a status, date, and officer
+  // name invented for each row. Now fetched from /api/blacklist, which
+  // reads the same file blacklist_check.py actually scores every
+  // complaint's domains against.
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [blacklistDegraded, setBlacklistDegraded] = useState(false);
   const [filter, setFilter] = useState<"all" | Status>("all");
   const [showForm, setShowForm] = useState(false);
   const [newDomain, setNewDomain] = useState("");
@@ -68,6 +68,10 @@ export function AdminSettings() {
 
   useEffect(() => {
     getConfig().then((r) => setConfig(r.data));
+    getBlacklist().then((r) => {
+      setEntries(r.data);
+      setBlacklistDegraded(r.degraded);
+    });
   }, []);
 
   async function handleWeightChange(flag: string, weight: number) {
@@ -94,8 +98,8 @@ export function AdminSettings() {
   const columns: Column<Entry>[] = [
     { key: "domain", header: "Domain", mono: true, render: (r) => r.domain },
     { key: "status", header: "Status", render: (r) => <Badge variant={STATUS_BADGE[r.status]}>{r.status}</Badge> },
-    { key: "dateAdded", header: "Date Added", render: (r) => r.dateAdded },
-    { key: "addedBy", header: "Added By", render: (r) => r.addedBy },
+    { key: "source", header: "Source", render: (r) => r.source },
+    { key: "reason", header: "Reason", render: (r) => <span className="text-on-surface-variant">{r.reason}</span> },
     {
       key: "edit",
       header: "Edit Controls",
@@ -110,8 +114,12 @@ export function AdminSettings() {
 
   function addEntry() {
     if (!newDomain.trim()) return;
+    // Session-local only: there's no write-back endpoint (no database
+    // behind this prototype), so this addition doesn't persist past a
+    // backend restart -- an acknowledged limitation (see /api/blacklist's
+    // docstring and UNTESTED_CONDITIONS.md), not silently pretended away.
     setEntries((prev) => [
-      { domain: newDomain.trim(), status: newStatus, dateAdded: "25 Dec 2026", addedBy: officer?.id ?? "Unknown" },
+      { domain: newDomain.trim(), status: newStatus, source: `Added by ${officer?.id ?? "officer"} this session`, reason: "Not yet persisted — session-local only" },
       ...prev,
     ]);
     setNewDomain("");
@@ -121,6 +129,7 @@ export function AdminSettings() {
   return (
     <Layout>
       <PageTransition>
+        <OfflineBanner show={blacklistDegraded} message="Backend unreachable — showing a locally cached copy of the blacklist table, not the live file." />
         <div className="flex items-center justify-between flex-wrap gap-gutter-md">
           <h1 className="font-headline text-headline-lg">{t.admin_title}</h1>
           <Badge variant={canEdit ? "officer-confirmed" : "neutral"} icon={canEdit ? "verified_user" : "lock"}>

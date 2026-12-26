@@ -10,9 +10,9 @@ import { OfflineBanner } from "../components/OfflineBanner";
 import { LoadingState } from "../components/LoadingState";
 import { useSession } from "../lib/session";
 import { useLocale } from "../i18n/LocaleContext";
-import { getLegalDocuments } from "../lib/api";
-import type { LegalDocuments } from "../types/domain";
-import { OFFICERS, PRIMARY_CASE, FRAUD_RING } from "../lib/scenario";
+import { getLegalDocuments, getComplaint } from "../lib/api";
+import type { LegalDocuments, Complaint } from "../types/domain";
+import { OFFICERS, PRIMARY_CASE } from "../lib/scenario";
 
 type DocTab = "certificate" | "notice";
 
@@ -34,6 +34,7 @@ export function LegalDocumentPreview() {
   const canSign = officer?.role === "nodal_officer";
   const [docs, setDocs] = useState<LegalDocuments | null>(null);
   const [degraded, setDegraded] = useState(false);
+  const [complaint, setComplaint] = useState<Complaint | null>(null);
 
   // Fetches THIS complaint's own drafted documents from legal_documents.py
   // via api/main.py -- previously this page always rendered PRIMARY_CASE's
@@ -45,6 +46,14 @@ export function LegalDocumentPreview() {
       setDocs(r.data);
       setDegraded(r.degraded);
     });
+    // Also fetch the real complaint so the takedown notice's ring-linkage
+    // sentence below can reflect this complaint's actual fraud_ring data
+    // instead of always comparing against the old hardcoded PRIMARY_CASE
+    // id (which never matches a real complaint, so it silently never
+    // appeared against the live backend -- the same "static" bug class as
+    // FraudRingGraph.tsx and JurisdictionFundTrail.tsx; see DECISIONS.md's
+    // 2026-12-26 entry).
+    getComplaint(id).then((r) => setComplaint(r.data));
   }, [id]);
 
   if (!docs) return <Layout><LoadingState label="Drafting legal documents from this complaint's indicators…" /></Layout>;
@@ -126,7 +135,12 @@ export function LegalDocumentPreview() {
                       <div><span className="text-on-surface-variant">Intermediary Compliance Window</span><br /><span className="bg-secondary-container/60 px-1 rounded font-mono">{notice.compliance_window}</span></div>
                     </div>
                     <p>To: {notice.recipient_placeholder}</p>
-                    <p>{notice.body_text}{FRAUD_RING.clusterId && notice.complaint_id === PRIMARY_CASE.id ? ` (linked to ${FRAUD_RING.memberCount}-case cluster ${FRAUD_RING.clusterId}.)` : ""}</p>
+                    <p>
+                      {notice.body_text}
+                      {complaint && complaint.fraud_ring.length > 0
+                        ? ` (Also linked to ${complaint.fraud_ring.length} other complaint${complaint.fraud_ring.length > 1 ? "s" : ""} via shared ${complaint.fraud_ring[0].shared_indicator_type.replace("_", " ")}: ${complaint.fraud_ring.map((m) => m.complaint_id).join(", ")}.)`
+                        : ""}
+                    </p>
                     <p className="text-body-sm text-on-surface-variant">Stated reason (required by the 2025 Rule 3(1)(d) amendment): {notice.stated_reason}</p>
                     <div className="grid grid-cols-2 gap-gutter-md text-body-sm">
                       <div><span className="text-on-surface-variant">Unlawful Domain(s) / URL(s)</span><br /><span className="bg-secondary-container/60 px-1 rounded font-mono">{notice.unlawful_domains.join(", ")}</span></div>

@@ -389,6 +389,33 @@ def config():
     }
 
 
+@app.get("/api/blacklist")
+def blacklist():
+    """The actual local intelligence table blacklist_check.py scores every
+    complaint's domains against (fixtures/blacklist_seed.csv), not an
+    invented list -- Admin Settings' blacklist table previously seeded
+    itself from a hand-written array in the frontend that didn't match
+    this file at all (a domain that was never in the real table, and real
+    blacklisted domains missing or mislabeled). Surfaced here so the UI
+    reflects what the pipeline is actually scoring against. Editing stays
+    local-only (no write-back endpoint): this prototype has no database,
+    so additions an officer makes in the UI don't persist across a
+    restart -- an acknowledged, documented limitation, not silently
+    pretended away.
+    """
+    return [
+        {
+            "domain": entry.domain,
+            "status": {"whitelisted": "trusted", "blacklisted": "blacklisted", "reported": "reported"}.get(
+                entry.status, entry.status
+            ),
+            "source": entry.source,
+            "reason": entry.reason,
+        }
+        for entry in _blacklist.values()
+    ]
+
+
 @app.post("/api/config/weights")
 def update_weight(flag: str, weight: int, officer_role: str = ""):
     """Nodal-officer-only, enforced HERE (server-side), not only by the
