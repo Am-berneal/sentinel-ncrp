@@ -63,7 +63,7 @@ export function TopBar() {
           {officer && (
             <div className="hidden md:flex flex-col items-end leading-tight">
               <span className="text-label-sm font-label font-mono tabular-nums">{officer.id}</span>
-              <span className="text-body-sm text-primary-container">
+              <span className="text-body-sm text-on-primary-container">
                 {officer.role === "investigating_officer" ? t.login_role_io : t.login_role_nodal}
               </span>
             </div>
@@ -76,7 +76,7 @@ export function TopBar() {
               navigate("/");
             }}
             aria-label={t.nav_logout}
-            className="p-gutter-xs rounded-full text-primary-container hover:text-on-primary transition-colors duration-100"
+            className="p-gutter-xs rounded-full text-on-primary-container hover:text-on-primary transition-colors duration-100"
           >
             <span className="material-symbols-outlined" aria-hidden="true">
               logout
@@ -99,7 +99,7 @@ export function TopBar() {
             <Link
               key={item.to}
               to={item.to}
-              className="relative px-gutter-sm py-gutter-xs rounded-sm text-label-sm font-label whitespace-nowrap flex items-center gap-1 text-primary-container hover:text-on-primary transition-colors duration-100"
+              className="relative px-gutter-sm py-gutter-xs rounded-sm text-label-sm font-label whitespace-nowrap flex items-center gap-1 text-on-primary-container hover:text-on-primary transition-colors duration-100"
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 {item.icon}
